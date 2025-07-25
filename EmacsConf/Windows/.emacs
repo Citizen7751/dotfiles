@@ -20,7 +20,7 @@
 	     '("melpa" . "https://melpa.org/packages/"))
 (package-initialize)
 
-;;(setq package-check-signature nil)
+(setq package-check-signature nil)
 
 (use-package magit :ensure t :config)
 (use-package smex :ensure t :config)
@@ -61,6 +61,7 @@
 (scroll-bar-mode -1)
 (global-visual-line-mode t)
 (setq column-number-mode t)
+(evil-mode 1)
 
 ;;IDO
 (setq ido-enable-flex-matching t)
@@ -131,11 +132,16 @@
 (setq TeX-parse-self t)
 (setq TeX-PDF-mode t)
 
-(add-hook 'LaTeX-mode-hook #'visual-line-mode)
-(add-hook 'LaTeX-mode-hook #'flyspell-mode)
-(add-hook 'LaTeX-mode-hook #'LaTeX-math-mode)
-(add-hook 'LaTeX-mode-hook #'turn-on-reftex)
-(add-hook 'LaTeX-mode-hook #'TeX-source-correlate-mode)
+(add-hook 'LaTeX-mode-hook #'visual-line-mode)   ; Wrap lines nicely
+(add-hook 'LaTeX-mode-hook #'flyspell-mode)      ; Enable spellcheck
+(add-hook 'LaTeX-mode-hook #'LaTeX-math-mode)    ; Easy math input
+(add-hook 'LaTeX-mode-hook #'turn-on-reftex)     ; Cross-referencing
+(add-hook 'LaTeX-mode-hook #'TeX-source-correlate-mode) ; SyncTeX
+
+;; (setq TeX-view-program-selection
+;;       '(((output-pdf) "SumatraPDF"))) 
+;; (setq TeX-view-program-list
+;;       '(("SumatraPDF" "~/../Local/SumatraPDF/SumatraPDF.exe -reuse-instance %o")))
 
 (setq TeX-source-correlate-start-server t)
 (setq TeX-source-correlate-mode t)
