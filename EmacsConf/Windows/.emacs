@@ -21,17 +21,47 @@
 	     '("melpa" . "https://melpa.org/packages/"))
 
 (package-initialize)
-;;(setq package-check-signature nil)
+(setq package-check-signature nil)
 
 (use-package magit :ensure t :config)
 (use-package smex :ensure t :config)
 (use-package evil :ensure t :config)
 (use-package multiple-cursors :ensure t :config)
 (use-package markdown-mode :ensure t :config)
-(use-package eglot :ensure t :config)
+(use-package rainbow-mode :ensure t :config)
+;;(use-package eglot :ensure t :config)
+
+(use-package eglot
+  :ensure t
+  :config
+  (setq eglot-ignored-server-capabilities
+        '(:documentFormattingProvider
+          :documentRangeFormattingProvider
+          :codeActionProvider
+          :documentOnTypeFormattingProvider
+          :renameProvider
+          ;;:inlayHintProvider
+		  ))
+
+  (add-hook 'eglot-managed-mode-hook
+            (lambda ()
+              (remove-hook 'before-save-hook #'eglot-format-buffer t)
+              (electric-indent-local-mode -1)
+              (electric-pair-local-mode -1)
+              (electric-layout-local-mode -1)))
+
+  ;;(setq eglot-stay-out-of '(flymake eldoc))
+
+  (add-hook 'eglot-managed-mode-hook
+            (lambda ()
+              (company-mode 1)
+              (flymake-mode 1)))
+)
+
 (use-package company
   :ensure t
   :init
+  (setq company-clang-executable "C:/Program Files/LLVM/bin/clangd.exe")
   (global-company-mode)
   :config
 ;;  (setq company-idle-delay 0.2)
@@ -43,18 +73,64 @@
 
 (use-package nasm-mode :ensure t :config)
 (use-package zone-tmux-clock :ensure t :config)
-(use-package cobol-mode :ensure t :config)
+
 
 ;;-------------------------------------------------------------------------
 ;;Custom functions
 
-(defun my/progmode-rice ()
+(defun my/def_read_only () (read-only-mode 1))
+
+(defun my/progmode ()
   (display-fill-column-indicator-mode 1)
   (display-line-numbers-mode 1)
+  (rainbow-mode 1)
+  (electric-pair-mode 1)
+  (electric-indent-mode nil)
   (when (eq major-mode 'emacs-lisp-mode)
 	(electric-pair-mode 1)))
 
-(defun my/def_read_only () (read-only-mode 1))
+(defun my/org-mode ()
+  (electric-pair-mode 1)
+  (electric-indent-mode -1))
+
+
+;;Toggle EVIl mode
+(defvar is-evil-on nil)
+
+(defun my/toggle-evil ()
+  (if (eq is-evil-on nil)
+	  (progn
+		(evil-mode 1)
+		(setq is-evil-on t))
+	(progn
+	  (evil-mode 0)
+	  (setq is-evil-on nil))))
+
+
+;;Toggle Overwrite mode
+(defvar is-ow-on nil)
+
+(defun my/toggle-overwrite-mode ()
+  (if (eq is-ow-on nil)
+	  (progn
+		(overwrite-mode 1)
+		(setq is-ow-on t))
+	(progn
+	  (overwrite-mode 0)
+	  (setq is-ow-on nil))))
+
+;;Toggle Line Numbers
+(defvar is-ln-on nil)
+
+(defun my/toggle-line-numbers ()
+  (if (eq is-ln-on nil)
+	  (progn
+		(display-line-numbers-mode 1)
+		(setq is-ln-on t))
+	(progn
+	  (display-line-numbers-mode 0)
+	  (setq is-ln-on nil))))
+
 
 ;; ----------------------------------------------------------------------
 ;;Editor
@@ -64,7 +140,8 @@
 (scroll-bar-mode -1)
 (global-visual-line-mode t)
 (setq column-number-mode t)
-
+(recentf-mode t)
+(setq-default electric-indent-mode nil)
 ;;(setq gdb-many-windows t)
 
 ;;IDO
@@ -74,13 +151,16 @@
 (setq-default confirm-nonexistent-file-or-buffer nil)
 (ido-mode 1)
 
-;;(setq-default display-line-numbers-type 'absolute)
-(setq-default display-line-numbers-type 'relative)
+(setq-default display-line-numbers-type 'absolute)
+;;(setq-default display-line-numbers-type 'relative)
 ;;(global-display-line-numbers-mode 1)
 
 ;;Programming Mode
 (setq-default fill-column 80)
-(add-hook 'prog-mode-hook #'my/progmode-rice)
+(add-hook 'prog-mode-hook #'my/progmode)
+
+;;Org-Mode
+(add-hook 'org-mode-hook #'my/org-mode)
 
 (display-time)
 (display-battery-mode)
@@ -96,13 +176,45 @@
 
 ;;UI Customization
 (when (not (eq 'display-graphic-p nil))
+
+  ;;Modus Vivendi
   (load-theme 'modus-vivendi t)
+
+  ;;Pleasent Theme
+  ;; (add-to-list 'custom-theme-load-path "~/.emacs.d/themes/")
+  ;;(load-theme 'pleasent t)
+
+
+  ;;Underwater Theme
+  ;;(load-theme 'underwater t)
+  ;;extra ido-ra színek
+  
   (global-font-lock-mode t)
   
   (when (eq system-type 'windows-nt)
 	(set-frame-font "Iosevka NF"))
+
+  ;; (when (eq system-type 'gnu/linux)
+  ;;   (set-frame-font "")) ;;For future, Iosevka
+  
   ;;(set-frame-parameter (selected-frame) 'alpha '(95 . 95))
   )
+
+;; ----------------------------------------------------------------------
+;; Eglot
+
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(c-mode . ("C:/Program Files/LLVM/bin/clangd.exe"
+						   "-clang-tidy"
+						   "--completion-style=detailed"))
+			   ;; (c++-mode . ("C:/Program Files/LLVM/bin/clangd.exe"
+			   ;; 				"-clang-tidy"
+			   ;; 				"--completion-style=detailed"))
+))
+
+(setq eglot-workspace-configuration
+      '((:clangd . (:compilationDatabasePath "build"))))
 
 ;; ----------------------------------------------------------------------
 ;;Literate programming within Org-Mode with C and Python
@@ -130,7 +242,7 @@
 ;;--------------------------------------------------------------
 					  "-Wall -Wextra"
 					  "-std=c17 -g"
-					  "-s -O3"
+					  "";"-s -O3"
 					  )));
 
 (setq org-confirm-babel-evaluate nil)
@@ -173,7 +285,7 @@
 ;;Autocomplete
 (global-set-key (kbd "C-<tab>") 'company-complete)
 
-;;Moving Windows
+;;Changing UI
 (global-set-key (kbd "C-c <down>") (lambda () (interactive) (enlarge-window 2)))
 (global-set-key (kbd "C-c <up>") (lambda () (interactive) (shrink-window 2)))
 (global-set-key (kbd "C-c <left>") (lambda () (interactive) (shrink-window-horizontally 2)))
@@ -183,21 +295,30 @@
 (global-set-key (kbd "C-c C-<left>") (lambda () (interactive) (shrink-window-horizontally 2)))
 (global-set-key (kbd "C-c C-<right>") (lambda () (interactive) (enlarge-window-horizontally 2)))
 
+(global-set-key (kbd "C-+") 'text-scale-increase)
+(global-set-key (kbd "C-=") 'text-scale-decrease)
+
+(when (not (eq 'display-graphic-p nil))
+  (global-set-key (kbd "<C-wheel-up>") 'text-scale-increase)
+  (global-set-key (kbd "<C-wheel-down>") 'text-scale-decrease))
+
+;;Navigating
 (global-set-key (kbd "M-n") (lambda () (interactive) (forward-paragraph)))
 (global-set-key (kbd "M-p") (lambda () (interactive) (backward-paragraph)))
+(global-set-key (kbd "C-x <down>") (lambda () (interactive) (end-of-buffer)))
+(global-set-key (kbd "C-x <up>") (lambda () (interactive) (beginning-of-buffer)))
 
+;;Misc
 (global-set-key (kbd "C-c c") (lambda () (interactive) (find-file "~/.emacs")))
-(global-set-key (kbd "C-c e") (lambda () (interactive) (evil-mode 1)))
-(global-set-key (kbd "C-c w") (lambda () (interactive) (evil-mode 0)))
-(global-set-key (kbd "C-c o") (lambda () (interactive) (overwrite-mode 1)))
-(global-set-key (kbd "C-c p") (lambda () (interactive) (overwrite-mode 0)))
+(global-set-key (kbd "C-c e") (lambda () (interactive) (my/toggle-evil)))
+(global-set-key (kbd "C-c r") (lambda () (interactive) (recentf-open-files)))
+(global-set-key (kbd "C-c o") (lambda () (interactive) (my/toggle-overwrite-mode)))
 (global-set-key (kbd "C-c z") (lambda () (interactive) (zone-tmux-clock-preview)))
 (global-set-key (kbd "C-.") (lambda () (interactive) (duplicate-line)))
 (global-set-key (kbd "M-,") (lambda () (interactive) (copy-from-above-command)))
-
-;;Beginning - End of buffer
-(global-set-key (kbd "C-x <down>") (lambda () (interactive) (end-of-buffer)))
-(global-set-key (kbd "C-x <up>") (lambda () (interactive) (beginning-of-buffer)))
+(global-set-key (kbd "C-c t") (lambda () (interactive) (eww-list-bookmarks)))
+(global-set-key (kbd "C-x C-b") (lambda () (interactive) (ibuffer)))
+(global-set-key (kbd "C-c l") (lambda () (interactive) (my/toggle-line-numbers)))
 
 ;;-------------------------------------------------------------------------
 ;;System
