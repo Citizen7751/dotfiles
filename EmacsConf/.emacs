@@ -1,0 +1,643 @@
+;; ----------------------------------------------------------------------
+;; UTF-8
+
+(when (eq system-type 'windows-nt)
+  (set-language-environment "UTF-8")
+  (setq locale-coding-system 'utf-8)
+  (prefer-coding-system 'utf-8) 
+  (set-default-coding-systems 'utf-8)
+  (set-terminal-coding-system 'utf-8)
+  (set-keyboard-coding-system 'utf-8)
+  (set-file-name-coding-system 'utf-8)
+  (setq-default buffer-file-coding-system 'utf-8)
+  (setq coding-system-for-read 'utf-8)
+  (setq coding-system-for-write 'utf-8))
+
+
+;; ----------------------------------------------------------------------
+;; Code package replacement function
+
+;; refresh if needed
+;; if not found, install them
+
+
+
+;; ----------------------------------------------------------------------
+;; Packages
+
+(require 'package)
+(add-to-list 'package-archives 
+	     '("melpa" . "https://melpa.org/packages/"))
+
+(package-initialize)
+(setq package-check-signature nil)
+
+(use-package smex :ensure t :config)
+(use-package evil :ensure t :config)
+(use-package multiple-cursors :ensure t :config)
+(use-package markdown-mode :ensure t :config)
+(use-package rainbow-mode :ensure t :config)
+(use-package nasm-mode :ensure t :config)
+(use-package plantuml-mode :ensure t :config)
+
+(use-package company
+  :ensure t
+  :init
+  (global-company-mode)
+  :config
+  (setq company-minimum-prefix-length 1))
+
+;;-------------------------------------------------------------------------
+;;System
+
+(setq inhibit-splash-screen t)
+(setq initial-scratch-message nil)
+
+;;(setq use-short-answers t)
+(setq confirm-kill-emacs 'yes-or-no-p)
+(setq display-time-24hr-format t)
+;; (setq display-time-day-and-date t)
+(setq display-time t)
+(setq calendar-week-start-day 1) ;;sunday = 0
+(setq make-backup-files nil)
+(setq auto-save-default nil)
+(setq ring-bell-function 'ignore)
+(setq visible-bell t)
+;;(setq debug-on-error t)
+
+(setq custom-file "~/.emacs.d/ecustom.el")
+(put 'upcase-region 'disabled nil)
+(put 'downcase-region 'disabled nil)
+(add-hook 'find-file-hook #'my/def_read_only)
+
+;; (setq default-directory "") ;; Set home directory here
+;; must be declared at the top of the config
+
+
+;;-------------------------------------------------------------------------
+;;Custom functions
+
+(defun my/def_read_only () (read-only-mode 1))
+
+(defun my/csrc-save ()
+  (interactive)
+  (delete-trailing-whitespace)
+  (save-buffer))
+
+
+(defun my/progmode ()
+  (display-fill-column-indicator-mode 1)
+  (display-line-numbers-mode 1)
+  (electric-pair-mode 1)
+  (electric-indent-mode nil)
+  
+  (when (eq major-mode 'emacs-lisp-mode)
+	(electric-pair-mode 1))
+  
+  (when (eq major-mode 'c-mode)
+    (setq-default indent-tabs-mode nil)
+    (setq-default tab-width 4)
+    (setq c-basic-offset 4)
+    (setq basic-offset 4)
+    (local-set-key (kbd "C-x C-s") #'my/csrc-save)))
+
+
+(defun my/file-remove-cr ()
+  (save-excursion
+    (goto-char (point-min))
+    (while (search-forward "\r" nil t)
+      (replace-match ""))))
+
+(dolist (hook '(org-mode-hook
+                emacs-lisp-mode-hook))
+  (add-hook hook
+            (lambda ()
+                (add-hook 'before-save-hook #'my/file-remove-cr nil t))))
+
+(defun my/org-mode ()
+  (electric-pair-mode 1)
+  (electric-indent-mode -1)
+  (setq buffer-file-coding-system 'utf-8-unix)
+  (local-set-key (kbd "C-c e") #'org-icalendar-export-agenda-files)
+  (display-fill-column-indicator-mode 1))
+
+
+;;Toggle EVIl mode
+(defvar is-evil-on nil)
+
+(defun my/toggle-evil ()
+  (if (eq is-evil-on nil)
+	  (progn
+		(evil-mode 1)
+		(setq is-evil-on t))
+	(progn
+	  (evil-mode 0)
+	  (setq is-evil-on nil))))
+
+;;Toggle Line Numbers
+(defvar is-ln-on nil)
+
+(defun my/toggle-line-numbers ()
+  (if (eq is-ln-on nil)
+	  (progn
+		(display-line-numbers-mode 1)
+		(setq is-ln-on t))
+	(progn
+	  (display-line-numbers-mode 0)
+	  (setq is-ln-on nil))))
+
+
+;;Synthing
+
+;; (defun my/syncthing-start ()
+;;   "Starting synthing background process."
+;;   (interactive)
+;;   (start-process
+;;    "Synthing Start"
+;;    nil
+;;    "<synthing exe path>"
+;;    "--no-console"
+;;    "--no-browser"))
+
+;; (defun my/synthing-stop ())
+
+;; (defun my/syncthing-open-ui ()
+;;   "Open local Syncthing UI"
+;;   (interactive)
+;;   (start-process
+;;    "Synthing UI"
+;;    nil
+;;    <browser path>
+;;    "http://127.0.0.1:8384/"))
+
+;; ----------------------------------------------------------------------
+;; C lang
+
+(setq jdc-comment
+"/**
+ * @brief One-line summary.
+ *
+ * Optional longer explanation that may span
+ * multiple lines.
+ *
+ * @param a First parameter.
+ * @param b Second parameter.
+ * @return Result of the operation.
+ *
+ * @note Additional information.
+ * @warning Important caveat.
+ */")
+
+(setq cp-start
+	  "\
+#include <stdio.h>
+
+int main(int argc, char **argv)
+{
+    
+    
+    return 0;
+}")
+
+(defun jdc-comment-insert ()
+  "Inserts JavaDoc comment template into C sources."
+  (interactive)
+  (insert jdc-comment))
+
+(defun cp-start-insert ()
+  "Inserts template to start a C program."
+  (interactive)
+  (insert cp-start)
+  (previous-line 3)
+  (end-of-visual-line 1))
+
+(add-hook 'c-mode-common-hook
+          (lambda ()
+			(local-set-key (kbd "C-c m") #'jdc-comment-insert)
+			(local-set-key (kbd "C-c g") #'cp-start-insert)
+			(setq c-electric-star-comments t)
+			(setq c-fill-paragraphs t)))
+
+
+;; ----------------------------------------------------------------------
+;;Literate programming within Org-Mode with C and Python
+
+(require 'ob-C)
+
+(org-babel-do-load-languages
+ 'org-babel-load-languages
+ '((emacs-lisp . t)
+   (C . t)
+   (python . t)))
+
+
+;;For C
+(setq org-babel-C-compiler
+	  (format "%s %s"
+;;--------------------------------------------------------------
+;; Compilers
+			  "gcc"
+              ;;"tcc"
+			  ;;"clang"
+			  ;;"x86_64-w64-mingw32-gcc"
+;;--------------------------------------------------------------
+;; Flags
+			  (format "%s %s %s" ;;[Warnings] [Debug] [Release]
+;;--------------------------------------------------------------
+					  "-Wall -Wextra"
+					  "-std=c17 -g"
+					  "";"-s -O3"
+					  )));
+
+(setq org-confirm-babel-evaluate nil)
+(setq org-babel-C-verbose nil)
+;;(add-to-list 'org-babel-tangle-lang-exts '("C" . "c"))
+
+;;For Python
+(setq org-babel-python-command "python3")
+
+;; ----------------------------------------------------------------------
+;;Keybingings
+
+;;smex and menu
+(global-set-key (kbd "M-x") (lambda () (interactive) (smex)))
+
+;;Multiple Cursors
+(global-set-key (kbd "C-S-c C-S-c") 'mc/edit-lines)
+(global-set-key (kbd "C->") 'mc/mark-next-like-this)
+(global-set-key (kbd "C-<") 'mc/mark-previous-like-this)
+(global-set-key (kbd "C-c C-<") 'mc/mark-all-like-this)
+
+;;Autocomplete
+(global-set-key (kbd "C-<tab>") 'company-complete)
+
+;;Changing UI
+(global-set-key (kbd "C-c <down>") (lambda () (interactive) (enlarge-window 2)))
+(global-set-key (kbd "C-c <up>") (lambda () (interactive) (shrink-window 2)))
+(global-set-key (kbd "C-c <left>") (lambda () (interactive) (shrink-window-horizontally 2)))
+(global-set-key (kbd "C-c <right>") (lambda () (interactive) (enlarge-window-horizontally 2)))
+(global-set-key (kbd "C-c C-<down>") (lambda () (interactive) (enlarge-window 2)))
+(global-set-key (kbd "C-c C-<up>") (lambda () (interactive) (shrink-window 2)))
+(global-set-key (kbd "C-c C-<left>") (lambda () (interactive) (shrink-window-horizontally 2)))
+(global-set-key (kbd "C-c C-<right>") (lambda () (interactive) (enlarge-window-horizontally 2)))
+
+(global-set-key (kbd "C-+") 'text-scale-increase)
+(global-set-key (kbd "C-=") 'text-scale-decrease)
+
+(when (not (eq 'display-graphic-p nil))
+  (global-set-key (kbd "<C-wheel-up>") 'text-scale-increase)
+  (global-set-key (kbd "<C-wheel-down>") 'text-scale-decrease))
+
+;;Navigating
+(global-set-key (kbd "M-n") (lambda () (interactive) (forward-paragraph)))
+(global-set-key (kbd "M-p") (lambda () (interactive) (backward-paragraph)))
+(global-set-key (kbd "C-x <down>") (lambda () (interactive) (end-of-buffer)))
+(global-set-key (kbd "C-x <up>") (lambda () (interactive) (beginning-of-buffer)))
+
+;;Misc
+(global-set-key (kbd "C-c c") (lambda () (interactive) (find-file "~/.emacs")))
+(global-set-key (kbd "C-c E") (lambda () (interactive) (my/toggle-evil)))
+(global-set-key (kbd "C-c r") (lambda () (interactive) (recentf-open-files)))
+;; (global-set-key (kbd "C-c o") (lambda () (interactive) (my/toggle-overwrite-mode)))
+(global-set-key (kbd "C-c u") (lambda () (interactive) (modus-themes-toggle)))
+(global-set-key (kbd "C-c a") (lambda () (interactive) (org-agenda)))
+(global-set-key (kbd "C-c w") (lambda () (interactive) (calfw-org-open-calendar)))
+(global-set-key (kbd "C-.") (lambda () (interactive) (progn (duplicate-line) (next-line 1))))
+(global-set-key (kbd "M-,") (lambda () (interactive) (copy-from-above-command)))
+(global-set-key (kbd "C-c t") (lambda () (interactive) (eww-list-bookmarks)))
+(global-set-key (kbd "C-x C-b") (lambda () (interactive) (ibuffer)))
+(global-set-key (kbd "C-c l") (lambda () (interactive) (my/toggle-line-numbers)))
+
+;; Theme ----------------------------------------------------------------
+
+;; Created with ThemeCreator, https://github.com/mswift42/themecreator.
+
+(when (display-graphic-p)
+
+  (deftheme pleasent)
+  (let ((class '((class color) (min-colors 89)))
+        (fg1 "#d4d4d4")
+        (fg2 "#c3c3c3")
+        (fg3 "#b2b2b2")
+        (fg4 "#a1a1a1")
+        (fg6 "#dedede")
+        (bg1 "#272621")
+        (bg2 "#383733")
+        (bg3 "#4a4945")
+        (bg4 "#5b5a56")
+        (builtin "#55DDCC")
+        (keyword "#c8951e")
+        (const   "#d4d4d4")
+        (comment "#7e7e7e")
+        (func    "#f8fc61")
+        (str     "#B6AB46")
+        (type    "#22FF22")
+        (var     "#98fe0e")
+        (selection "#000000")
+        (warning   "#f578e2")
+        (warning2  "#54d728")
+	    ;;(orghead3  "#00FFCC")
+        (unspec   (when (>= emacs-major-version 29) 'unspecified)))
+    (custom-theme-set-faces
+     'pleasent
+     `(default ((,class (:background ,bg1 :foreground ,fg1))))
+     `(font-lock-builtin-face ((,class (:foreground ,builtin))))
+     `(font-lock-comment-face ((,class (:foreground ,comment))))
+	 `(font-lock-negation-char-face ((,class (:foreground ,const))))
+	 `(font-lock-reference-face ((,class (:foreground ,const))))
+	 `(font-lock-constant-face ((,class (:foreground ,const))))
+     `(font-lock-doc-face ((,class (:foreground ,comment))))
+     `(font-lock-function-name-face ((,class (:foreground ,func ))))
+     `(font-lock-keyword-face ((,class (:bold ,class :foreground ,keyword))))
+     `(font-lock-string-face ((,class (:foreground ,str))))
+     `(font-lock-type-face ((,class (:foreground ,type ))))
+     `(font-lock-variable-name-face ((,class (:foreground ,var))))
+     `(font-lock-warning-face ((,class (:foreground ,warning :background ,bg2))))
+     `(term-color-black ((,class (:foreground ,fg2 :background ,unspec))))
+     `(region ((,class (:background ,selection :foreground ,"#FFFFFF"))))
+     ;;`(region ((,class (:background ,selection))))
+     `(highlight ((,class (:foreground ,fg3 :background ,bg3))))
+	 `(hl-line ((,class (:background  ,bg2))))
+	 `(fringe ((,class (:background ,bg2 :foreground ,fg4))))
+	 `(cursor ((,class (:background ,fg4))))
+     `(isearch ((,class (:bold t :foreground ,warning :background ,bg3))))
+     `(mode-line ((,class (:box (:line-width 1 :color nil) :bold t :foreground ,fg4 :background ,bg2))))
+     `(mode-line-inactive ((,class (:box (:line-width 1 :color nil :style pressed-button) :foreground ,var :background ,bg1 :weight normal))))
+     `(mode-line-buffer-id ((,class (:bold t :foreground ,func :background ,unspec))))
+	 `(mode-line-highlight ((,class (:foreground ,keyword :box nil :weight bold))))
+     `(mode-line-emphasis ((,class (:foreground ,fg1))))
+	 `(vertical-border ((,class (:foreground ,fg3))))
+     `(minibuffer-prompt ((,class (:bold t :foreground ,keyword))))
+     `(default-italic ((,class (:italic t))))
+	 `(link ((,class (:foreground ,const :underline t))))
+	 `(org-code ((,class (:foreground ,fg2))))
+	 `(org-hide ((,class (:foreground ,fg4))))
+     `(org-level-1 ((,class (:bold t :foreground ,func :height 1.1))))
+     `(org-level-2 ((,class (:bold t :foreground ,builtin))))
+     `(org-level-3 ((,class (:bold t :foreground ,str))))
+     `(org-level-4 ((,class (:bold t :foreground ,warning2))))
+     `(org-date ((,class (:underline t :foreground ,var) )))
+     `(org-footnote  ((,class (:underline t :foreground ,fg4))))
+     `(org-link ((,class (:underline t :foreground ,var ))))
+     `(org-special-keyword ((,class (:foreground ,func))))
+     `(org-block ((,class (:foreground ,var))))
+     `(org-quote ((,class (:inherit org-block :slant italic))))
+     `(org-verse ((,class (:inherit org-block :slant italic))))
+     `(org-todo ((,class (:box (:line-width 1 :color ,fg3) :foreground ,keyword :bold t))))
+     `(org-done ((,class (:box (:line-width 1 :color ,bg3) :bold t :foreground ,bg4))))
+     `(org-warning ((,class (:underline t :foreground ,warning))))
+     `(org-agenda-structure ((,class (:weight bold :foreground ,fg3 :box (:color ,fg4) :background ,bg3))))
+     `(org-agenda-date ((,class (:foreground ,var :height 1.1 ))))
+     `(org-agenda-date-weekend ((,class (:weight normal :foreground ,fg4))))
+     `(org-agenda-date-today ((,class (:weight bold :foreground ,keyword :height 1.4))))
+     `(org-agenda-done ((,class (:foreground ,bg4))))
+	 `(org-scheduled ((,class (:foreground ,type))))
+     `(org-scheduled-today ((,class (:foreground ,func :weight bold :height 1.2))))
+	 `(org-ellipsis ((,class (:foreground ,builtin))))
+	 `(org-verbatim ((,class (:foreground ,fg4))))
+     `(org-document-info-keyword ((,class (:foreground ,func))))
+	 `(font-latex-bold-face ((,class (:foreground ,type))))
+	 `(font-latex-italic-face ((,class (:foreground ,var :italic t))))
+	 `(font-latex-string-face ((,class (:foreground ,str))))
+	 `(font-latex-match-reference-keywords ((,class (:foreground ,const))))
+	 `(font-latex-match-variable-keywords ((,class (:foreground ,var))))
+	 `(ido-only-match ((,class (:foreground ,warning))))
+	 `(org-sexp-date ((,class (:foreground ,fg4))))
+	 `(ido-first-match ((,class (:foreground ,keyword :bold t))))
+     `(ivy-current-match ((,class (:foreground ,fg3 :inherit highlight :underline t))))
+	 `(gnus-header-content ((,class (:foreground ,keyword))))
+	 `(gnus-header-from ((,class (:foreground ,var))))
+	 `(gnus-header-name ((,class (:foreground ,type))))
+	 `(gnus-header-subject ((,class (:foreground ,func :bold t))))
+	 `(mu4e-view-url-number-face ((,class (:foreground ,type))))
+	 `(mu4e-cited-1-face ((,class (:foreground ,fg2))))
+	 `(mu4e-cited-7-face ((,class (:foreground ,fg3))))
+	 `(mu4e-header-marks-face ((,class (:foreground ,type))))
+	 `(ffap ((,class (:foreground ,fg4))))
+	 `(js2-private-function-call ((,class (:foreground ,const))))
+	 `(js2-jsdoc-html-tag-delimiter ((,class (:foreground ,str))))
+	 `(js2-jsdoc-html-tag-name ((,class (:foreground ,var))))
+	 `(js2-external-variable ((,class (:foreground ,type  ))))
+     `(js2-function-param ((,class (:foreground ,const))))
+     `(js2-jsdoc-value ((,class (:foreground ,str))))
+     `(js2-private-member ((,class (:foreground ,fg3))))
+     `(js3-warning-face ((,class (:underline ,keyword))))
+     `(js3-error-face ((,class (:underline ,warning))))
+     `(js3-external-variable-face ((,class (:foreground ,var))))
+     `(js3-function-param-face ((,class (:foreground ,fg2))))
+     `(js3-jsdoc-tag-face ((,class (:foreground ,keyword))))
+     `(js3-instance-member-face ((,class (:foreground ,const))))
+	 `(warning ((,class (:foreground ,warning))))
+	 `(ac-completion-face ((,class (:underline t :foreground ,keyword))))
+	 `(info-quoted-name ((,class (:foreground ,builtin))))
+	 `(info-string ((,class (:foreground ,str))))
+	 `(icompletep-determined ((,class :foreground ,builtin)))
+     `(undo-tree-visualizer-current-face ((,class :foreground ,builtin)))
+     `(undo-tree-visualizer-default-face ((,class :foreground ,fg2)))
+     `(undo-tree-visualizer-unmodified-face ((,class :foreground ,var)))
+     `(undo-tree-visualizer-register-face ((,class :foreground ,type)))
+	 `(slime-repl-inputed-output-face ((,class (:foreground ,type))))
+     `(trailing-whitespace ((,class :foreground ,unspec :background ,warning)))
+     `(rainbow-delimiters-depth-1-face ((,class :foreground ,fg1)))
+     `(rainbow-delimiters-depth-2-face ((,class :foreground ,type)))
+     `(rainbow-delimiters-depth-3-face ((,class :foreground ,var)))
+     `(rainbow-delimiters-depth-4-face ((,class :foreground ,const)))
+     `(rainbow-delimiters-depth-5-face ((,class :foreground ,keyword)))
+     `(rainbow-delimiters-depth-6-face ((,class :foreground ,fg1)))
+     `(rainbow-delimiters-depth-7-face ((,class :foreground ,type)))
+     `(rainbow-delimiters-depth-8-face ((,class :foreground ,var)))
+     `(magit-item-highlight ((,class :background ,bg3)))
+     `(magit-section-heading        ((,class (:foreground ,keyword :weight bold))))
+     `(magit-hunk-heading           ((,class (:background ,bg3))))
+     `(magit-section-highlight      ((,class (:background ,bg2))))
+     `(magit-hunk-heading-highlight ((,class (:background ,bg3))))
+     `(magit-diff-context-highlight ((,class (:background ,bg3 :foreground ,fg3))))
+     `(magit-diffstat-added   ((,class (:foreground ,type))))
+     `(magit-diffstat-removed ((,class (:foreground ,var))))
+     `(magit-process-ok ((,class (:foreground ,func :weight bold))))
+     `(magit-process-ng ((,class (:foreground ,warning :weight bold))))
+     `(magit-branch ((,class (:foreground ,const :weight bold))))
+     `(magit-log-author ((,class (:foreground ,fg3))))
+     `(magit-hash ((,class (:foreground ,fg2))))
+     `(magit-diff-file-header ((,class (:foreground ,fg2 :background ,bg3))))
+     `(lazy-highlight ((,class (:foreground ,fg2 :background ,bg3))))
+     `(term ((,class (:foreground ,fg1 :background ,bg1))))
+     `(term-color-black ((,class (:foreground ,bg3 :background ,bg3))))
+     `(term-color-blue ((,class (:foreground ,func :background ,func))))
+     `(term-color-red ((,class (:foreground ,keyword :background ,bg3))))
+     `(term-color-green ((,class (:foreground ,type :background ,bg3))))
+     `(term-color-yellow ((,class (:foreground ,var :background ,var))))
+     `(term-color-magenta ((,class (:foreground ,builtin :background ,builtin))))
+     `(term-color-cyan ((,class (:foreground ,str :background ,str))))
+     `(term-color-white ((,class (:foreground ,fg2 :background ,fg2))))
+     `(rainbow-delimiters-unmatched-face ((,class :foreground ,warning)))
+     `(helm-header ((,class (:foreground ,fg2 :background ,bg1 :underline nil :box nil))))
+     `(helm-source-header ((,class (:foreground ,keyword :background ,bg1 :underline nil :weight bold))))
+     `(helm-selection ((,class (:background ,bg2 :underline nil))))
+     `(helm-selection-line ((,class (:background ,bg2))))
+     `(helm-visible-mark ((,class (:foreground ,bg1 :background ,bg3))))
+     `(helm-candidate-number ((,class (:foreground ,bg1 :background ,fg1))))
+     `(helm-separator ((,class (:foreground ,type :background ,bg1))))
+     `(helm-time-zone-current ((,class (:foreground ,builtin :background ,bg1))))
+     `(helm-time-zone-home ((,class (:foreground ,type :background ,bg1))))
+     `(helm-buffer-not-saved ((,class (:foreground ,type :background ,bg1))))
+     `(helm-buffer-process ((,class (:foreground ,builtin :background ,bg1))))
+     `(helm-buffer-saved-out ((,class (:foreground ,fg1 :background ,bg1))))
+     `(helm-buffer-size ((,class (:foreground ,fg1 :background ,bg1))))
+     `(helm-ff-directory ((,class (:foreground ,func :background ,bg1 :weight bold))))
+     `(helm-ff-file ((,class (:foreground ,fg1 :background ,bg1 :weight normal))))
+     `(helm-ff-executable ((,class (:foreground ,var :background ,bg1 :weight normal))))
+     `(helm-ff-invalid-symlink ((,class (:foreground ,warning2 :background ,bg1 :weight bold))))
+     `(helm-ff-symlink ((,class (:foreground ,keyword :background ,bg1 :weight bold))))
+     `(helm-ff-prefix ((,class (:foreground ,bg1 :background ,keyword :weight normal))))
+     `(helm-grep-cmd-line ((,class (:foreground ,fg1 :background ,bg1))))
+     `(helm-grep-file ((,class (:foreground ,fg1 :background ,bg1))))
+     `(helm-grep-finish ((,class (:foreground ,fg2 :background ,bg1))))
+     `(helm-grep-lineno ((,class (:foreground ,fg1 :background ,bg1))))
+     `(helm-grep-match ((,class (:foreground ,unspec :background ,unspec :inherit helm-match))))
+     `(helm-grep-running ((,class (:foreground ,func :background ,bg1))))
+     `(helm-moccur-buffer ((,class (:foreground ,func :background ,bg1))))
+     `(helm-source-go-package-godoc-description ((,class (:foreground ,str))))
+     `(helm-bookmark-w3m ((,class (:foreground ,type))))
+     `(company-echo-common ((,class (:foreground ,bg1 :background ,fg1))))
+     `(company-preview ((,class (:background ,bg1 :foreground ,var))))
+     `(company-preview-common ((,class (:foreground ,bg2 :foreground ,fg3))))
+     `(company-preview-search ((,class (:foreground ,type :background ,bg1))))
+     `(company-scrollbar-bg ((,class (:background ,bg3))))
+     `(company-scrollbar-fg ((,class (:foreground ,keyword))))
+     `(company-tooltip ((,class (:foreground ,fg2 :background ,bg2 :bold t))))
+     `(company-tooltop-annotation ((,class (:foreground ,const))))
+     `(company-tooltip-common ((,class ( :foreground ,fg3))))
+     `(company-tooltip-common-selection ((,class (:foreground ,str))))
+     `(company-tooltip-mouse ((,class (:inherit highlight))))
+     `(company-tooltip-selection ((,class (:background ,bg3 :foreground ,fg3))))
+     `(company-template-field ((,class (:inherit region))))
+     `(web-mode-builtin-face ((,class (:inherit ,font-lock-builtin-face))))
+     `(web-mode-comment-face ((,class (:inherit ,font-lock-comment-face))))
+     `(web-mode-constant-face ((,class (:inherit ,font-lock-constant-face))))
+     `(web-mode-keyword-face ((,class (:foreground ,keyword))))
+     `(web-mode-doctype-face ((,class (:inherit ,font-lock-comment-face))))
+     `(web-mode-function-name-face ((,class (:inherit ,font-lock-function-name-face))))
+     `(web-mode-string-face ((,class (:foreground ,str))))
+     `(web-mode-type-face ((,class (:inherit ,font-lock-type-face))))
+     `(web-mode-html-attr-name-face ((,class (:foreground ,func))))
+     `(web-mode-html-attr-value-face ((,class (:foreground ,keyword))))
+     `(web-mode-warning-face ((,class (:inherit ,font-lock-warning-face))))
+     `(web-mode-html-tag-face ((,class (:foreground ,builtin))))
+     `(jde-java-font-lock-package-face ((t (:foreground ,var))))
+     `(jde-java-font-lock-public-face ((t (:foreground ,keyword))))
+     `(jde-java-font-lock-private-face ((t (:foreground ,keyword))))
+     `(jde-java-font-lock-constant-face ((t (:foreground ,const))))
+     `(jde-java-font-lock-modifier-face ((t (:foreground ,fg2))))
+     `(jde-jave-font-lock-protected-face ((t (:foreground ,keyword))))
+     `(jde-java-font-lock-number-face ((t (:foreground ,var))))
+     `(yas-field-highlight-face ((t (:background ,selection))))
+
+     ;;IDO
+     `(ido-first-match ((t (:foreground ,builtin :weight bold))))
+     `(ido-only-match ((t (:foreground ,func :weight bold))))
+     `(ido-subdir ((t (:foreground ,str :weight bold))))
+     )
+
+    
+    ;; Legacy
+    (if (< emacs-major-version 22)
+        (custom-theme-set-faces
+         'pleasent
+         `(show-paren-match-face ((,class (:background ,warning))))) ;; obsoleted in 22.1, removed 2016
+      (custom-theme-set-faces
+       'pleasent
+       `(show-paren-match ((,class (:foreground ,bg1 :background ,str))))
+       `(show-paren-mismatch ((,class (:foreground ,bg1 :background ,warning))))))
+    ;; emacs >= 26.1
+    (when (>= emacs-major-version 26)
+      (custom-theme-set-faces
+       'pleasent
+       `(line-number ((t (:inherit fringe))))
+       `(line-number-current-line ((t (:inherit fringe :foreground ,fg6 :weight bold))))))
+
+    ;; emacs >= 27.1
+    (when (>= emacs-major-version 27)
+      (custom-theme-set-faces
+       'pleasent
+       `(tab-line              ((,class (:background ,bg2 :foreground ,fg4))))
+       `(tab-line-tab          ((,class (:inherit tab-line))))
+       `(tab-line-tab-inactive ((,class (:background ,bg2 :foreground ,fg4))))
+       `(tab-line-tab-current  ((,class (:background ,bg1 :foreground ,fg1))))
+       `(tab-line-highlight    ((,class (:background ,bg1 :foreground ,fg2))))))
+    (when (>= emacs-major-version 28)
+      (custom-theme-set-faces
+       'pleasent
+       `(line-number ((t (:inherit fringe))))
+       `(line-number-current-line ((t (:inherit fringe :foreground ,fg6 :weight bold))))))
+    ;; emacs >= 27.1
+    (when (>= emacs-major-version 27)
+      (custom-theme-set-faces
+       'pleasent
+       `(tab-line              ((,class (:background ,bg2 :foreground ,fg4))))
+       `(tab-line-tab          ((,class (:inherit tab-line))))
+       `(tab-line-tab-inactive ((,class (:background ,bg2 :foreground ,fg4))))
+       `(tab-line-tab-current  ((,class (:background ,bg1 :foreground ,fg1))))
+       `(tab-line-highlight    ((,class (:background ,bg1 :foreground ,fg2))))))
+    (when (>= emacs-major-version 28)
+      (custom-theme-set-faces
+       'pleasent
+       `(tab-line-tab-modified ((,class (:foreground ,warning2 :weight bold))))))
+    (when (boundp 'font-lock-regexp-face)
+      (custom-theme-set-faces
+       'pleasent
+       `(font-lock-regexp-face ((,class (:inherit font-lock-string-face :underline t))))))))
+
+
+;; ----------------------------------------------------------------------
+;; Editor
+
+(tool-bar-mode -1)
+(menu-bar-mode -1)
+(scroll-bar-mode -1)
+(global-visual-line-mode t)
+(setq column-number-mode t)
+(recentf-mode t)
+(setq-default electric-indent-mode nil)
+;;(setq gdb-many-windows t)
+(display-time)
+;;(display-battery-mode)
+
+
+;;IDO
+(setq ido-enable-flex-matching t)
+(setq ido-everywhere t)
+(setq ido-create-new-buffer 'always)
+(setq-default confirm-nonexistent-file-or-buffer nil)
+(ido-mode 1)
+
+(setq-default display-line-numbers-type 'absolute)
+;;(setq-default display-line-numbers-type 'relative)
+;;(global-display-line-numbers-mode 1)
+
+;;Programming Mode
+(setq-default fill-column 80)
+(add-hook 'prog-mode-hook #'my/progmode)
+(setq-default indent-tabs-mode nil)
+(setq-default tab-width 4)
+(setq c-basic-offset 4)
+(setq basic-offset 4)
+
+;;Company
+(setq company-dabbrev-other-buffers nil)
+(setq company-dabbrev-downcase nil)
+;;(setq dabbrev-abbrev-char-regexp "[^[:space:]]+") ;;POSIX only
+
+;;UI Customization
+(when (display-graphic-p)
+
+  (enable-theme 'pleasent)
+  
+  (global-font-lock-mode t)
+  
+  (when (eq system-type 'windows-nt)
+	(set-frame-font "Iosevka NF"))
+
+  ;; (when (eq system-type 'gnu/linux)
+  ;;   (set-frame-font "")) ;;For future, Iosevka
+)
