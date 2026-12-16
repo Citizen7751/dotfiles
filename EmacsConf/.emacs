@@ -1,4 +1,15 @@
 ;; ----------------------------------------------------------------------
+;; Configuring variables, etc.
+
+;; custom emacs file
+;; emacs home directory
+;; eshell aliases
+;; eww bookmarks
+;; org babel C compile command
+;; scratch buffer message
+
+
+;; ----------------------------------------------------------------------
 ;; UTF-8
 
 (when (eq system-type 'windows-nt)
@@ -19,7 +30,6 @@
 
 ;; refresh if needed
 ;; if not found, install them
-
 
 
 ;; ----------------------------------------------------------------------
@@ -159,7 +169,7 @@
 ;;    "--no-console"
 ;;    "--no-browser"))
 
-;; (defun my/synthing-stop ())
+;; (defuin my/synthing-stop ())
 
 ;; (defun my/syncthing-open-ui ()
 ;;   "Open local Syncthing UI"
