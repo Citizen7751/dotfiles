@@ -75,20 +75,14 @@ static const struct arg args[] = {
 
 	/* function format          argument */
 
-    /* { ipv4,         "<IPv4: %s ",    "enp3s0" }, */
-    /* { ipv6,         "%IPV6: %s | ", "enp3s0" }, */
+    { netspeed_rx,  "[D:%sB/s ",   MY_NETWORK_DEVICE_ID },
+    { netspeed_tx,  "U:%sB/s] | ", MY_NETWORK_DEVICE_ID },
 
-    { netspeed_rx,  "[D:%sB/s ",  MY_NETWORK_DEVICE_ID },
-    { netspeed_tx,  "U:%sB/s] | ",    MY_NETWORK_DEVICE_ID },
-
-    { keymap,   "[Key:%s ",    NULL },
+    { keymap,   "[Key:%s ",   NULL },
     { cpu_perc, "Cpu:%s%% ",  NULL },
     { ram_perc, "Ram:%s%% ",  NULL },
     { temp,     "Temp:%s%% ", MY_TEMPERATURE_SRC },
-    { uptime,   "Up:%s] | ",     NULL },
+    { uptime,   "Up:%s] | ",  NULL },
 
-    { datetime, "(%s)",      "%F %A [%T]" },
-
-    /* { vol_perc, "VOL:%s%% ",  "" }, */
-    /* { run_command, "VOL:%s% ",  "amixer get Master | awk -F'[][]' '/Left:/ {print $2; exit}'" }, */
+    { datetime, "(%s)", "%F %A [%T]" },
 };
