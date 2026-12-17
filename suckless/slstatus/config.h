@@ -1,6 +1,5 @@
 /* See LICENSE file for copyright and license details. */
 
-
 /* interval between updates (in ms) */
 const unsigned int interval = 1000;
 
@@ -60,6 +59,7 @@ static const char unknown_str[] = "n/a";
  * up                  interface is running            interface name (eth0)
  * uptime              system uptime                   NULL
  * username            username of current user        NULL
+ * alsa_master_vol     ALSA Master device volume       NULL
  * vol_perc            OSS/ALSA volume in percent      mixer file (/dev/mixer)
  *                                                     NULL on OpenBSD/FreeBSD
  * wifi_essid          WiFi ESSID                      interface name (wlan0)
@@ -78,7 +78,9 @@ static const struct arg args[] = {
     { netspeed_rx,  "[D:%sB/s ",   MY_NETWORK_DEVICE_ID },
     { netspeed_tx,  "U:%sB/s] | ", MY_NETWORK_DEVICE_ID },
 
-    { keymap,   "[Key:%s ",   NULL },
+    { alsa_master_vol, "[Vol:%s ", NULL },
+
+    { keymap,   "Key:%s ",   NULL },
     { cpu_perc, "Cpu:%s%% ",  NULL },
     { ram_perc, "Ram:%s%% ",  NULL },
     { temp,     "Temp:%s%% ", MY_TEMPERATURE_SRC },
