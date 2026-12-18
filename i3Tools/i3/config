@@ -62,7 +62,7 @@ bindsym $mod+f fullscreen toggle
 
 # change container layout (stacked, tabbed, toggle split)
 bindsym $mod+s layout stacking
-bindsym $mod+w layout tabbed
+bindsym $mod+t layout tabbed
 bindsym $mod+e layout toggle split
 
 # toggle tiling / floating
@@ -169,12 +169,10 @@ bar {
 }
 #                       tframe  frame   title   dbar
 client.focused          #B6AB46 #383733 #f8fc61 #383733
-client.focused_inactive #7B7B7B #000000 #6E6E6E #000000
-client.unfocused        #7B7B7B #000000 #6E6E6E #000000
-client.urgent           #7B7B7B #C73E3E #000000 #000000
+client.focused_inactive #7B7B7B #2A2A2A #6E6E6E #2A2A2A
+client.unfocused        #827c5e #2A2A2A #827c5e #2A2A2A
+client.urgent           #7B7B7B #C73E3E #C73E3E #000000
 
-
-# my features
 
 # wallpaper
 exec_always feh --bg-scale ~/.config/i3/wallpapers/flower.jpg

@@ -1,12 +1,15 @@
 ;; ----------------------------------------------------------------------
 ;; Configuring variables, etc.
 
+;; INTERNAL VARIABLES
 ;; custom emacs file
 ;; emacs home directory
-;; eshell aliases
-;; eww bookmarks
 ;; org babel C compile command
 ;; scratch buffer message
+
+;; EXTERNAL FILES AND VARIABLES
+;; eshell aliases
+;; eww bookmarks
 
 
 ;; ----------------------------------------------------------------------
@@ -169,7 +172,7 @@
 ;;    "--no-console"
 ;;    "--no-browser"))
 
-;; (defuin my/synthing-stop ())
+;; (defun my/synthing-stop ())
 
 ;; (defun my/syncthing-open-ui ()
 ;;   "Open local Syncthing UI"
@@ -344,7 +347,7 @@ int main(int argc, char **argv)
         (type    "#22FF22")
         (var     "#98fe0e")
         (selection "#000000")
-        (warning   "#f578e2")
+        (warning   "#ff9292")
         (warning2  "#54d728")
 	    ;;(orghead3  "#00FFCC")
         (unspec   (when (>= emacs-major-version 29) 'unspecified)))
@@ -609,8 +612,8 @@ int main(int argc, char **argv)
 (setq column-number-mode t)
 (recentf-mode t)
 (setq-default electric-indent-mode nil)
-;;(setq gdb-many-windows t)
 (display-time)
+;;(evil-mode)
 ;;(display-battery-mode)
 
 
