@@ -1,0 +1,53 @@
+# Global settings
+separator=true
+separator_block_width=10
+markup=none
+
+# ---------------------------------
+# Volume (ALSA)
+# ---------------------------------
+[volume]
+command=amixer get Master | awk -F'[][]' '/%/ {print "VOL " $2; exit}'
+interval=1
+color=#b8bb26
+
+# ---------------------------------
+# Network traffic (Ethernet)
+# ---------------------------------
+[network]
+command=python3 -c 'import os,time; p="/sys/class/net"; n=os.popen("ip route show default").read().split(); i=n[n.index("dev")+1] if "dev" in n else ""; s="/tmp/i3net-"+i; f=p+"/"+i+"/statistics/"; r=int(open(f+"rx_bytes").read()); t=int(open(f+"tx_bytes").read()); now=time.monotonic_ns(); old=open(s).read().split() if os.path.exists(s) else []; print("↓ 0 KB/s ↑ 0 KB/s" if len(old)!=3 else "↓ %.1f KB/s ↑ %.1f KB/s" % ((r-int(old[0]))*1000000/(now-int(old[2]))/1024,(t-int(old[1]))*1000000/(now-int(old[2]))/1024)); open(s,"w").write(f"{r} {t} {now}")'
+interval=1
+color=#fabd2f
+
+# ---------------------------------
+# CPU
+# ---------------------------------
+[cpu]
+command=awk 'NR==1 {idle=$5+$6; total=0; for(i=2;i<=NF;i++) total+=$i; if(system("test -f /tmp/i3cpu") == 0) {getline old < "/tmp/i3cpu"; split(old,a," "); dt=total-a[1]; di=idle-a[2]; if(dt>0) printf "CPU %.0f%%", 100*(dt-di)/dt; else printf "CPU --"} else printf "CPU --"; close("/tmp/i3cpu"); printf "%d %d\n",total,idle > "/tmp/i3cpu"}' /proc/stat
+interval=2
+color=#fe8019
+
+
+# ---------------------------------
+# Memory
+# ---------------------------------
+[memory]
+command=free -h | awk '/Mem:/ {printf "RAM %s/%s", $3, $2}'
+interval=5
+color=#83a598
+
+# ---------------------------------
+# Disk
+# ---------------------------------
+[disk]
+command=df -h / | awk 'NR==2 {printf "SSD %s", $4}'
+interval=30
+color=#8ec07c
+
+# ---------------------------------
+# Date and time
+# ---------------------------------
+[time]
+command=date '+%Y-%m-%d %H:%M'
+interval=1
+color=#ebdbb2

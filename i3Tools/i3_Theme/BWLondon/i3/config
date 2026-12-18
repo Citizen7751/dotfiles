@@ -4,7 +4,6 @@ floating_modifier $mod
 
 # start a terminal
 bindsym $mod+Return exec xfce4-terminal
-bindsym $mod+Shift+Return exec cool-retro-term
 
 # kill focused window
 bindsym $mod+Shift+q kill
@@ -140,31 +139,31 @@ bindsym $mod+r mode "resize"
 # Start i3bar to display a workspace bar (plus the system information i3status
 # finds out, if available)
 bar {
-        status_command ~/.i3/date
+        status_command ~/.i3/bar.sh
 	colors {
-	background #228808
-	statusline #000000
-#			  				frame   bground label
-	focused_workspace  		#000000 #000000 #228808
-        active_workspace    #228808 #228808 #000000
-        inactive_workspace  #228808 #228808 #000000
-        urgent_workspace    #c73e3e #2A2A2A #c73e3e
+	background #2A2A2A
+	statusline #BCBCBC
+#			   frame   bground label
+	focused_workspace  #BCBCBC #2A2A2A #BCBCBC
+        active_workspace   #2A2A2A #2A2A2A #BCBCBC
+        inactive_workspace #2A2A2A #2A2A2A #BCBCBC
+        urgent_workspace   #c73e3e #2A2A2A #c73e3e
 	}
 }
-#						tframe	frame	title	dbar
-client.focused          #228808 #228808 #000000 #00E030
-client.focused_inactive #1F6B00 #1F6B00 #000000 #000000
-client.unfocused        #1F6B00 #0F6B00 #000000 #000000
-client.urgent           #1F6B00 #c73e3e #000000 #000000
+#			tframe	frame	title	dbar
+client.focused          #BCBCBC #2A2A2A #d5d5d5 #717171
+client.focused_inactive #7B7B7B #000000 #6e6e6e #000000
+client.unfocused        #7B7B7B #000000 #6e6e6e #000000
+client.urgent           #7B7B7B #c73e3e #000000 #000000
 
 
 # my features
 
 # wallpaper
-exec_always feh --bg-scale ~/.i3/i3-home.jpg
+exec_always feh --bg-scale ~/.i3/i3-4.jpg
 
 # i3lock
-bindsym $mod+x exec i3lock -i ~/.i3/i3-lock.png
+bindsym $mod+x exec i3lock -i ~/.i3/i3-2.png
 
 # screenshot
 bindsym $mod+c exec xfce4-screenshooter
