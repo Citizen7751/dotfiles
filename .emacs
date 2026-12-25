@@ -1,18 +1,100 @@
-;; ----------------------------------------------------------------------
+;; ======================================================================
 ;; Configuring variables, etc.
 
-;; INTERNAL VARIABLES
-;; custom emacs file
-;; emacs home directory
-;; org babel C compile command
-;; scratch buffer message
 
-;; EXTERNAL FILES AND VARIABLES
+;; structure using variables storing line numbers and executing those
+;; -> table of contents & "linking" sections, steping by moving the cursor
+
+
+;; -------------------- INTERNAL VARIABLES --------------------
+
+(setq my/emacs-config-file "~/.emacs")
+(setq my/custom-emacs-file "~/.emacs.d/ecustom.el")
+(setq my/def-dir "")
+
+
+;; Look & feel
+(setq my/scratch-buff-msg nil)
+
+(setq my/curr-theme
+      ;;'modus-vivendi
+      'pleasent
+      )
+
+
+;; Org Babel Execution commands
+(setq my/ob-py-cmd "python3")
+
+(setq my/ob-c-cmd (format "%s %s"   ;;[Compilers] [Flags]
+			  "gcc"
+              ;;"tcc"
+			  ;;"clang"
+			  ;;"x86_64-w64-mingw32-gcc"
+			  (format "%s %s %s"       ;;[Warnings] [Debug] [Release]
+					  "-Wall -Wextra"
+					  "-std=c17 -g"
+					  "";"-s -O3"
+					  )))
+
+
+;; Global keybinds
+(setq my/kyb-glb-modus-toggle "C-c u") ;; only defined when modus themes are set
+
+(setq my/kyb-glb-smex "M-x") ;; replaces execute-extended-command
+
+;; Multiple Cursors
+(setq my/kyb-glb-mc-edit-lines          "C-S-c C-S-c") 
+(setq my/kyb-glb-mc-mark-next-like-this "C->")
+(setq my/kyb-glb-mc-mark-prev-like-this "C-<")
+(setq my/kyb-glb-mc-mark-all-like-this  "C-c C-<")
+
+(setq my/kyb-glb-autocomplete "C-<tab>") ;; Company autocomplete
+
+;; Window Management
+(setq my/kyb-glb-window-v-enlarge "C-c C-<down>") 
+(setq my/kyb-glb-window-v-shrink  "C-c C-<up>")
+(setq my/kyb-glb-window-h-enlarge "C-c C-<right>")
+(setq my/kyb-glb-window-h-shrink  "C-c C-<left>")
+(setq my/kyb-glb-window-swap      "C-c o")
+
+;; Text scaling
+(setq my/kyb-glb-text-inc "C-+") 
+(setq my/kyb-glb-text-dec "C-=")
+
+(when (display-graphic-p) ;; redefined to mouse when GUI is found
+  (setq my/kyb-glb-text-inc "<C-wheel-up>")
+  (setq my/kyb-glb-text-dec "<C-wheel-down>"))
+
+;; Navigating
+(setq my/kyb-glb-paragraph-f "M-n")
+(setq my/kyb-glb-paragraph-b "M-p")
+(setq my/kyb-glb-buffer-end  "C-c <down>")
+(setq my/kyb-glb-buffer-beg  "C-c <up>")
+;; On laptops, the classic M-<, M-> shortcuts don't seem to work, probably
+;; because of the hungarian layout... anyway, solved.
+
+;; Misc
+(setq my/kyb-glb-emacs-conf      "C-c c")
+(setq my/kyb-glb-recentf         "C-c r")
+(setq my/kyb-glb-org-agenda      "C-c a")
+(setq my/kyb-glb-line-dup        "C-.")
+(setq my/kyb-glb-cmd-above       "M-,")
+(setq my/kyb-glb-eww-bookmarks   "C-c t")
+(setq my/kyb-glb-ibuffer         "C-x C-b")
+(setq my/kyb-glb-line-num-toggle "C-c l")
+
+;; Local keybinds
+(setq my/kyb-loc-cmode-save        "C-x C-s")
+(setq my/kyb-loc-cmode-jdc-comment "C-c m")
+(setq my/kyb-loc-cmode-cp-start    "C-c g")
+(setq my/kyb-loc-org-export-ical   "C-c e")
+
+;; -------------------- EXTERNAL FILES AND VARIABLES --------------------
 ;; eshell aliases
 ;; eww bookmarks
 
 
-;; ----------------------------------------------------------------------
+;; ======================================================================
 ;; UTF-8
 
 (when (eq system-type 'windows-nt)
@@ -27,16 +109,12 @@
   (setq coding-system-for-read 'utf-8)
   (setq coding-system-for-write 'utf-8))
 
+;; ======================================================================
+;; Packages
 
-;; ----------------------------------------------------------------------
 ;; Code package replacement function
-
 ;; refresh if needed
 ;; if not found, install them
-
-
-;; ----------------------------------------------------------------------
-;; Packages
 
 (require 'package)
 (add-to-list 'package-archives 
@@ -45,8 +123,12 @@
 (package-initialize)
 (setq package-check-signature nil)
 
+(use-package which-key :ensure t :config)
+
+;; probably exwm, exwm everything too
+
+(use-package meow :ensure t :config)
 (use-package smex :ensure t :config)
-(use-package evil :ensure t :config)
 (use-package multiple-cursors :ensure t :config)
 (use-package markdown-mode :ensure t :config)
 (use-package rainbow-mode :ensure t :config)
@@ -60,17 +142,18 @@
   :config
   (setq company-minimum-prefix-length 1))
 
-;;-------------------------------------------------------------------------
+;;=========================================================================
 ;;System
 
 (setq inhibit-splash-screen t)
-(setq initial-scratch-message nil)
+(setq initial-scratch-message my/scratch-buff-msg)
 
 ;;(setq use-short-answers t)
 (setq confirm-kill-emacs 'yes-or-no-p)
 (setq display-time-24hr-format t)
-;; (setq display-time-day-and-date t)
+(setq display-time-day-and-date t)
 (setq display-time t)
+(setq display-time-mode nil)  ;; to remove the system load in the lower bar
 (setq calendar-week-start-day 1) ;;sunday = 0
 (setq make-backup-files nil)
 (setq auto-save-default nil)
@@ -78,16 +161,16 @@
 (setq visible-bell t)
 ;;(setq debug-on-error t)
 
-(setq custom-file "~/.emacs.d/ecustom.el")
+(setq custom-file my/custom-emacs-file)
 (put 'upcase-region 'disabled nil)
 (put 'downcase-region 'disabled nil)
 (add-hook 'find-file-hook #'my/def_read_only)
 
-;; (setq default-directory "") ;; Set home directory here
-;; must be declared at the top of the config
+(setq default-directory my/def-dir)
 
 
-;;-------------------------------------------------------------------------
+
+;;=========================================================================
 ;;Custom functions
 
 (defun my/def_read_only () (read-only-mode 1))
@@ -112,7 +195,7 @@
     (setq-default tab-width 4)
     (setq c-basic-offset 4)
     (setq basic-offset 4)
-    (local-set-key (kbd "C-x C-s") #'my/csrc-save)))
+    (local-set-key (kbd my/kyb-loc-cmode-save) #'my/csrc-save)))
 
 
 (defun my/file-remove-cr ()
@@ -131,21 +214,8 @@
   (electric-pair-mode 1)
   (electric-indent-mode -1)
   (setq buffer-file-coding-system 'utf-8-unix)
-  (local-set-key (kbd "C-c e") #'org-icalendar-export-agenda-files)
+  (local-set-key (kbd my/kyb-loc-org-export-ical) #'org-icalendar-export-agenda-files)
   (display-fill-column-indicator-mode 1))
-
-
-;;Toggle EVIl mode
-(defvar is-evil-on nil)
-
-(defun my/toggle-evil ()
-  (if (eq is-evil-on nil)
-	  (progn
-		(evil-mode 1)
-		(setq is-evil-on t))
-	(progn
-	  (evil-mode 0)
-	  (setq is-evil-on nil))))
 
 ;;Toggle Line Numbers
 (defvar is-ln-on nil)
@@ -183,7 +253,7 @@
 ;;    <browser path>
 ;;    "http://127.0.0.1:8384/"))
 
-;; ----------------------------------------------------------------------
+;; ======================================================================
 ;; C lang
 
 (setq jdc-comment
@@ -226,13 +296,13 @@ int main(int argc, char **argv)
 
 (add-hook 'c-mode-common-hook
           (lambda ()
-			(local-set-key (kbd "C-c m") #'jdc-comment-insert)
-			(local-set-key (kbd "C-c g") #'cp-start-insert)
+			(local-set-key (kbd my/kyb-loc-cmode-jdc-comment) #'jdc-comment-insert)
+			(local-set-key (kbd my/kyb-loc-cmode-cp-start) #'cp-start-insert)
 			(setq c-electric-star-comments t)
 			(setq c-fill-paragraphs t)))
 
 
-;; ----------------------------------------------------------------------
+;;=======================================================================
 ;;Literate programming within Org-Mode with C and Python
 
 (require 'ob-C)
@@ -243,85 +313,62 @@ int main(int argc, char **argv)
    (C . t)
    (python . t)))
 
-
-;;For C
-(setq org-babel-C-compiler
-	  (format "%s %s"
-;;--------------------------------------------------------------
-;; Compilers
-			  "gcc"
-              ;;"tcc"
-			  ;;"clang"
-			  ;;"x86_64-w64-mingw32-gcc"
-;;--------------------------------------------------------------
-;; Flags
-			  (format "%s %s %s" ;;[Warnings] [Debug] [Release]
-;;--------------------------------------------------------------
-					  "-Wall -Wextra"
-					  "-std=c17 -g"
-					  "";"-s -O3"
-					  )));
+(setq org-babel-C-compiler my/ob-c-cmd)
 
 (setq org-confirm-babel-evaluate nil)
 (setq org-babel-C-verbose nil)
 ;;(add-to-list 'org-babel-tangle-lang-exts '("C" . "c"))
 
 ;;For Python
-(setq org-babel-python-command "python3")
+(setq org-babel-python-command my/ob-py-cmd)
 
-;; ----------------------------------------------------------------------
+;;=======================================================================
 ;;Keybingings
 
 ;;smex and menu
-(global-set-key (kbd "M-x") (lambda () (interactive) (smex)))
+(global-set-key (kbd my/kyb-glb-smex) (lambda () (interactive) (smex)))
 
 ;;Multiple Cursors
-(global-set-key (kbd "C-S-c C-S-c") 'mc/edit-lines)
-(global-set-key (kbd "C->") 'mc/mark-next-like-this)
-(global-set-key (kbd "C-<") 'mc/mark-previous-like-this)
-(global-set-key (kbd "C-c C-<") 'mc/mark-all-like-this)
+(global-set-key (kbd my/kyb-glb-mc-edit-lines) 'mc/edit-lines)
+(global-set-key (kbd my/kyb-glb-mc-mark-next-like-this) 'mc/mark-next-like-this)
+(global-set-key (kbd my/kyb-glb-mc-mark-prev-like-this) 'mc/mark-previous-like-this)
+(global-set-key (kbd my/kyb-glb-mc-mark-all-like-this) 'mc/mark-all-like-this)
 
 ;;Autocomplete
-(global-set-key (kbd "C-<tab>") 'company-complete)
+(global-set-key (kbd my/kyb-glb-autocomplete) 'company-complete)
 
-;;Changing UI
-(global-set-key (kbd "C-c <down>") (lambda () (interactive) (enlarge-window 2)))
-(global-set-key (kbd "C-c <up>") (lambda () (interactive) (shrink-window 2)))
-(global-set-key (kbd "C-c <left>") (lambda () (interactive) (shrink-window-horizontally 2)))
-(global-set-key (kbd "C-c <right>") (lambda () (interactive) (enlarge-window-horizontally 2)))
-(global-set-key (kbd "C-c C-<down>") (lambda () (interactive) (enlarge-window 2)))
-(global-set-key (kbd "C-c C-<up>") (lambda () (interactive) (shrink-window 2)))
-(global-set-key (kbd "C-c C-<left>") (lambda () (interactive) (shrink-window-horizontally 2)))
-(global-set-key (kbd "C-c C-<right>") (lambda () (interactive) (enlarge-window-horizontally 2)))
+;;Window Management
+(global-set-key (kbd my/kyb-glb-window-v-enlarge) (lambda () (interactive) (enlarge-window 2)))
+(global-set-key (kbd my/kyb-glb-window-v-shrink) (lambda () (interactive) (shrink-window 2)))
+(global-set-key (kbd my/kyb-glb-window-h-enlarge) (lambda () (interactive) (enlarge-window-horizontally 2)))
+(global-set-key (kbd my/kyb-glb-window-h-shrink) (lambda () (interactive) (shrink-window-horizontally 2)))
+(global-set-key (kbd my/kyb-glb-window-swap) (lambda () (interactive) (window-swap-states)))
 
-(global-set-key (kbd "C-+") 'text-scale-increase)
-(global-set-key (kbd "C-=") 'text-scale-decrease)
+;; Text scaling
+(global-set-key (kbd my/kyb-glb-text-inc) 'text-scale-increase)
+(global-set-key (kbd my/kyb-glb-text-dec) 'text-scale-decrease)
 
-(when (not (eq 'display-graphic-p nil))
-  (global-set-key (kbd "<C-wheel-up>") 'text-scale-increase)
-  (global-set-key (kbd "<C-wheel-down>") 'text-scale-decrease))
+(when (display-graphic-p)
+  (global-set-key (kbd my/kyb-glb-text-inc) 'text-scale-increase)
+  (global-set-key (kbd my/kyb-glb-text-dec) 'text-scale-decrease))
 
 ;;Navigating
-(global-set-key (kbd "M-n") (lambda () (interactive) (forward-paragraph)))
-(global-set-key (kbd "M-p") (lambda () (interactive) (backward-paragraph)))
-(global-set-key (kbd "C-x <down>") (lambda () (interactive) (end-of-buffer)))
-(global-set-key (kbd "C-x <up>") (lambda () (interactive) (beginning-of-buffer)))
+(global-set-key (kbd my/kyb-glb-paragraph-f) (lambda () (interactive) (forward-paragraph)))
+(global-set-key (kbd my/kyb-glb-paragraph-b) (lambda () (interactive) (backward-paragraph)))
+(global-set-key (kbd my/kyb-glb-buffer-end) (lambda () (interactive) (end-of-buffer)))
+(global-set-key (kbd my/kyb-glb-buffer-beg) (lambda () (interactive) (beginning-of-buffer)))
 
 ;;Misc
-(global-set-key (kbd "C-c c") (lambda () (interactive) (find-file "~/.emacs")))
-(global-set-key (kbd "C-c E") (lambda () (interactive) (my/toggle-evil)))
-(global-set-key (kbd "C-c r") (lambda () (interactive) (recentf-open-files)))
-;; (global-set-key (kbd "C-c o") (lambda () (interactive) (my/toggle-overwrite-mode)))
-(global-set-key (kbd "C-c u") (lambda () (interactive) (modus-themes-toggle)))
-(global-set-key (kbd "C-c a") (lambda () (interactive) (org-agenda)))
-(global-set-key (kbd "C-c w") (lambda () (interactive) (calfw-org-open-calendar)))
-(global-set-key (kbd "C-.") (lambda () (interactive) (progn (duplicate-line) (next-line 1))))
-(global-set-key (kbd "M-,") (lambda () (interactive) (copy-from-above-command)))
-(global-set-key (kbd "C-c t") (lambda () (interactive) (eww-list-bookmarks)))
-(global-set-key (kbd "C-x C-b") (lambda () (interactive) (ibuffer)))
-(global-set-key (kbd "C-c l") (lambda () (interactive) (my/toggle-line-numbers)))
+(global-set-key (kbd my/kyb-glb-emacs-conf) (lambda () (interactive) (find-file my/emacs-config-file)))
+(global-set-key (kbd my/kyb-glb-recentf) (lambda () (interactive) (recentf-open-files)))
+(global-set-key (kbd my/kyb-glb-org-agenda) (lambda () (interactive) (org-agenda)))
+(global-set-key (kbd my/kyb-glb-line-dup) (lambda () (interactive) (progn (duplicate-line) (next-line 1))))
+(global-set-key (kbd my/kyb-glb-cmd-above) (lambda () (interactive) (copy-from-above-command)))
+(global-set-key (kbd my/kyb-glb-eww-bookmarks) (lambda () (interactive) (eww-list-bookmarks)))
+(global-set-key (kbd my/kyb-glb-ibuffer) (lambda () (interactive) (ibuffer)))
+(global-set-key (kbd my/kyb-glb-line-num-toggle) (lambda () (interactive) (my/toggle-line-numbers)))
 
-;; Theme ----------------------------------------------------------------
+;; Theme ================================================================
 
 ;; Created with ThemeCreator, https://github.com/mswift42/themecreator.
 
@@ -374,8 +421,8 @@ int main(int argc, char **argv)
 	 `(fringe ((,class (:background ,bg2 :foreground ,fg4))))
 	 `(cursor ((,class (:background ,fg4))))
      `(isearch ((,class (:bold t :foreground ,warning :background ,bg3))))
-     `(mode-line ((,class (:box (:line-width 1 :color nil) :bold t :foreground ,fg4 :background ,bg2))))
-     `(mode-line-inactive ((,class (:box (:line-width 1 :color nil :style pressed-button) :foreground ,var :background ,bg1 :weight normal))))
+     `(mode-line ((,class (:box (:line-width 1 :color nil) :bold t :foreground ,fg2 :background ,bg2))))
+     `(mode-line-inactive ((,class (:box (:line-width 1 :color nil :style pressed-button) :foreground ,fg4 :background ,bg1 :weight normal))))
      `(mode-line-buffer-id ((,class (:bold t :foreground ,func :background ,unspec))))
 	 `(mode-line-highlight ((,class (:foreground ,keyword :box nil :weight bold))))
      `(mode-line-emphasis ((,class (:foreground ,fg1))))
@@ -602,7 +649,7 @@ int main(int argc, char **argv)
        `(font-lock-regexp-face ((,class (:inherit font-lock-string-face :underline t))))))))
 
 
-;; ----------------------------------------------------------------------
+;;=======================================================================
 ;; Editor
 
 (tool-bar-mode -1)
@@ -613,6 +660,7 @@ int main(int argc, char **argv)
 (recentf-mode t)
 (setq-default electric-indent-mode nil)
 (display-time)
+;;(which-key-mode)
 ;;(evil-mode)
 ;;(display-battery-mode)
 
@@ -644,8 +692,18 @@ int main(int argc, char **argv)
 ;;UI Customization
 (when (display-graphic-p)
 
-  (enable-theme 'pleasent)
-  
+  (if (eq my/curr-theme 'pleasent)
+      (enable-theme my/curr-theme)
+    (load-theme my/curr-theme))
+
+  (when (eq my/curr-theme
+        (or 'modus-vivendi
+            'modus-operandi))
+        (global-set-key (kbd my/kyb-glb-modus-toggle)
+                        (lambda ()
+                          (interactive)
+                          (modus-themes-toggle))))
+ 
   (global-font-lock-mode t)
   
   (when (eq system-type 'windows-nt)
