@@ -1,8 +1,8 @@
 ### Contents
 
 - **WM configs**
-  - i3
-    - i3wm
+  - i3wm
+    - i3
     - i3status
     - i3blocks
   - suckless
