@@ -1,52 +1,46 @@
+;; =============================================================
+;; | THIS CONFIGURATION MUST BE COMPATIBLE WITH GNU EMACS 28+! |
+;; =============================================================
+
 ;; ======================================================================
 ;; Configuring variables, etc.
 
 ;;; TODO
-;; structure using variables storing line numbers and executing those
-;;   -> table of contents & "linking" sections, steping by moving the cursor
-;; declare all values properly, dervar / defconst, ...
-;; test scaling join into one if statement
-;; eww-bookmarks remove -> keybind change
-;; look & feel upper chunk organize
 ;; rewrite the duplicate line function
-;; rewrite the use-package function
+;; eshell aliases
 
 ;; -------------------- INTERNAL VARIABLES --------------------
 
 (setq default-directory "~")
-(setq my/emacs-config-file "~/.emacs")
 (setq custom-file "~/.emacs.d/ecustom.el")
+(defconst my/emacs-config-file "~/.emacs")
+
+
+;; Package management .....................................................
+
+(setq package-check-signature nil)
+(defvar my/pkg-allow-rare t)
+
 
 ;; Look & feel ............................................................
+
+;; Open to change
 (setq inhibit-splash-screen t)
 (setq initial-scratch-message nil)
+(setq display-time-default-load-average nil)
 (setq display-time-24hr-format t)
 (setq display-time-day-and-date t)
-(setq display-time t)
-(setq display-time-mode nil)  ;; to remove the system load in the lower bar
+(setq display-time-mode t)
+(display-time-mode nil)  ;; to remove the system load in the lower bar
 (setq calendar-week-start-day 1) ;;sunday = 0
-(tool-bar-mode -1)
-(menu-bar-mode -1)
-(scroll-bar-mode -1)
-(global-visual-line-mode t)
-(setq column-number-mode t)
 ;;(which-key-mode)
 ;;(display-battery-mode)
-(recentf-mode t)
-(setq-default electric-indent-mode nil)
-(setq confirm-kill-emacs 'yes-or-no-p)
-(setq make-backup-files nil)
-(setq auto-save-default nil)
-(setq ring-bell-function 'ignore)
-(setq visible-bell t)
-(setq debug-on-error t)
 
-(setq my/curr-theme
+(defconst my/curr-theme
       ;;'modus-vivendi
       'pleasent
       )
 
-;;(global-display-line-numbers-mode 1)
 (setq-default display-line-numbers-type
               'absolute
               ;;'relative
@@ -75,57 +69,57 @@
 
 
 ;; Global keybinds ............................................................
-(setq my/kyb-glb-modus-toggle "C-c u") ;; only defined when modus themes are set
+(defconst my/kyb-glb-modus-toggle "C-c u") ;; only defined when modus themes are set
 
-(setq my/kyb-glb-smex "M-x") ;; replaces execute-extended-command
+(defconst my/kyb-glb-smex "M-x") ;; replaces execute-extended-command
 
 ;; Multiple Cursors
-(setq my/kyb-glb-mc-edit-lines          "C-S-c C-S-c") 
-(setq my/kyb-glb-mc-mark-next-like-this "C-c <right>")
-(setq my/kyb-glb-mc-mark-prev-like-this "C-c <left>")
-(setq my/kyb-glb-mc-mark-all-like-this  "C-S-<up>")
+(defconst my/kyb-glb-mc-edit-lines          "C-S-c C-S-c")
+(defconst my/kyb-glb-mc-mark-next-like-this "C-c <right>")
+(defconst my/kyb-glb-mc-mark-prev-like-this "C-c <left>")
+(defconst my/kyb-glb-mc-mark-all-like-this  "C-S-<up>")
 
-(setq my/kyb-glb-autocomplete "C-<tab>") ;; Company autocomplete
+(defconst my/kyb-glb-autocomplete "C-<tab>") ;; Company autocomplete
 
 ;; Window Management
-(setq my/kyb-glb-window-v-enlarge "C-c C-<down>") 
-(setq my/kyb-glb-window-v-shrink  "C-c C-<up>")
-(setq my/kyb-glb-window-h-enlarge "C-c C-<right>")
-(setq my/kyb-glb-window-h-shrink  "C-c C-<left>")
-(setq my/kyb-glb-window-swap      "C-c o")
+(defconst my/kyb-glb-window-v-enlarge "C-c C-<down>")
+(defconst my/kyb-glb-window-v-shrink  "C-c C-<up>")
+(defconst my/kyb-glb-window-h-enlarge "C-c C-<right>")
+(defconst my/kyb-glb-window-h-shrink  "C-c C-<left>")
+(defconst my/kyb-glb-window-swap      "C-c o")
 
 ;; Text scaling
-(setq my/kyb-glb-text-inc "C-+") 
-(setq my/kyb-glb-text-dec "C-=")
-
-(when (display-graphic-p) ;; redefined to mouse when GUI is found
-  (setq my/kyb-glb-text-inc "<C-wheel-up>")
-  (setq my/kyb-glb-text-dec "<C-wheel-down>"))
+(if (display-graphic-p)
+    (progn
+      (defconst my/kyb-glb-text-inc "<C-wheel-up>")
+      (defconst my/kyb-glb-text-dec "<C-wheel-down>"))
+  (progn
+    (defconst my/kyb-glb-text-inc "C-+")
+    (defconst my/kyb-glb-text-dec "C-=")))
 
 ;; Navigating
-(setq my/kyb-glb-paragraph-f "M-n")
-(setq my/kyb-glb-paragraph-b "M-p")
-(setq my/kyb-glb-buffer-end  "C-c <down>")
-(setq my/kyb-glb-buffer-beg  "C-c <up>")
+(defconst my/kyb-glb-paragraph-f "M-n")
+(defconst my/kyb-glb-paragraph-b "M-p")
+(defconst my/kyb-glb-buffer-end  "C-c <down>")
+(defconst my/kyb-glb-buffer-beg  "C-c <up>")
 ;; On laptops, the classic M-<, M-> shortcuts don't seem to work, probably
 ;; because of the hungarian layout... anyway, solved.
 
 ;; Misc
-(setq my/kyb-glb-emacs-conf      "C-c c")
-(setq my/kyb-glb-recentf         "C-c r")
-(setq my/kyb-glb-org-agenda      "C-c a")
-(setq my/kyb-glb-line-dup        "C-.")
-(setq my/kyb-glb-cmd-above       "M-,")
-(setq my/kyb-glb-eww-bookmarks   "C-c t")
-(setq my/kyb-glb-ibuffer         "C-x C-b")
-(setq my/kyb-glb-line-num-toggle "C-c l")
+(defconst my/kyb-glb-emacs-conf      "C-c c")
+(defconst my/kyb-glb-recentf         "C-c r")
+(defconst my/kyb-glb-org-agenda      "C-c a")
+(defconst my/kyb-glb-line-dup        "C-.")
+(defconst my/kyb-glb-cmd-above       "M-,")
+(defconst my/kyb-glb-ibuffer         "C-x C-b")
+(defconst my/kyb-glb-line-num-toggle "C-c l")
 
 ;; Local keybinds ............................................................
-(setq my/kyb-loc-cmode-save        "C-x C-s")
-(setq my/kyb-loc-cmode-jdc-comment "C-c m")
-(setq my/kyb-loc-cmode-cp-start    "C-c g")
-(setq my/kyb-loc-org-export-ical   "C-c e")
-(setq my/kyb-loc-link-in-eww       "C-c z")
+(defconst my/kyb-loc-cmode-save        "C-x C-s")
+(defconst my/kyb-loc-cmode-jdc-comment "C-c m")
+(defconst my/kyb-loc-cmode-cp-start    "C-c g")
+(defconst my/kyb-loc-org-export-ical   "C-c e")
+(defconst my/kyb-loc-link-in-eww       "C-c t")
 
 ;; -------------------- EXTERNAL FILES AND VARIABLES --------------------
 ;; eshell aliases
@@ -137,7 +131,7 @@
 (when (eq system-type 'windows-nt)
   (set-language-environment "UTF-8")
   (setq locale-coding-system 'utf-8)
-  (prefer-coding-system 'utf-8) 
+  (prefer-coding-system 'utf-8)
   (set-default-coding-systems 'utf-8)
   (set-terminal-coding-system 'utf-8)
   (set-keyboard-coding-system 'utf-8)
@@ -163,65 +157,85 @@
       (replace-match ""))))
 
 ;;Toggle Line Numbers
-(defvar is-ln-on nil)
+(defvar my/is-ln-on nil)
 
 (defun my/toggle-line-numbers ()
   (interactive)
-    (if (eq is-ln-on nil)
+    (if (eq my/is-ln-on nil)
         (progn
           (display-line-numbers-mode 1)
-          (setq is-ln-on t))
+          (setq my/is-ln-on t))
       (progn
         (display-line-numbers-mode 0)
-        (setq is-ln-on nil))))
+        (setq my/is-ln-on nil))))
 
 
-;; rewrite this for Emacs 28 compatibility
+;; rewrite this for Emacs 28 compatibility,
+;; emacs major version check if needed
 (defun my/duplicate-line ()
   (interactive)
   (duplicate-line)
-  (next-line 1))
+  (next-line 1)
+
+  ;; copies line, and cursor pos
+  ;; new line
+  ;; paste line, and cursor pos
+)
 
 ;; ======================================================================
 ;; Package handling
 
-;; Code package replacement function
-;; refresh if needed
-;; if not found, install them
-
 (require 'package)
-(add-to-list 'package-archives 
+(add-to-list 'package-archives
 	     '("melpa" . "https://melpa.org/packages/"))
 
 (package-initialize)
-(setq package-check-signature nil)
+
+(defvar my/pkg-is-up-to-date nil)
+
+(defun my/pkg-refresh-all ()
+  (unless my/pkg-is-up-to-date
+    (package-refresh-contents)
+    (setq my/pkg-is-up-to-date t)))
+
+(defun my/pkg-use (pkg)
+  (unless (package-installed-p pkg)
+    (my/pkg-refresh-all)
+    (package-install pkg)))
+
+(defun my/pkg-use-rare (pkg)
+  (when my/pkg-allow-rare
+      (my/pkg-use pkg)))
+
 
 ;; Always needed
-(use-package which-key :ensure t :config)
-(use-package smex :ensure t :config)
-(use-package multiple-cursors :ensure t :config)
-(use-package markdown-mode :ensure t :config)
-(use-package rainbow-mode :ensure t :config)
-(use-package company :ensure t :config)
+(my/pkg-use 'which-key)
+(my/pkg-use 'smex)
+(my/pkg-use 'multiple-cursors)
+(my/pkg-use 'markdown-mode)
+(my/pkg-use 'rainbow-mode)
+(my/pkg-use 'company)
 
-;; Sometimes needed
-(use-package meow :ensure t :config)
-(use-package nasm-mode :ensure t :config)
-(use-package plantuml-mode :ensure t :config)
-
+;; Rarely needed
+(my/pkg-use-rare 'meow)
+(my/pkg-use-rare 'nasm-mode)
+(my/pkg-use-rare 'plantuml-mode)
 
 
 ;; ========================================================================
 ;; Package settings
 
 ;;IDO
+(require 'ido)
 (setq ido-enable-flex-matching t)
-(setq ido-everywhere t)
 (setq ido-create-new-buffer 'always)
 (setq-default confirm-nonexistent-file-or-buffer nil)
 (ido-mode 1)
+(ido-everywhere 1)
+
 
 ;;Company
+(require 'company)
 (setq company-dabbrev-other-buffers nil)
 (setq company-dabbrev-downcase nil)
 (setq company-minimum-prefix-length 1)
@@ -314,8 +328,8 @@
 
 int main(int argc, char **argv)
 {
-    
-    
+
+
     return 0;
 }")
 
@@ -387,6 +401,8 @@ int main(int argc, char **argv)
             (lambda ()
                 (add-hook 'before-save-hook #'my/file-remove-cr nil t))))
 
+(add-hook 'org-mode-hook #'my/org-mode)
+
 
 ;; =======================================================================
 ;;Keybingings
@@ -394,14 +410,17 @@ int main(int argc, char **argv)
 ;;smex and menu
 (global-set-key (kbd my/kyb-glb-smex) #'smex)
 
+
 ;;Multiple Cursors
 (global-set-key (kbd my/kyb-glb-mc-edit-lines)          #'mc/edit-lines)
 (global-set-key (kbd my/kyb-glb-mc-mark-next-like-this) #'mc/mark-next-like-this)
 (global-set-key (kbd my/kyb-glb-mc-mark-prev-like-this) #'mc/mark-previous-like-this)
 (global-set-key (kbd my/kyb-glb-mc-mark-all-like-this)  #'mc/mark-all-like-this)
 
+
 ;;Autocomplete
 (global-set-key (kbd my/kyb-glb-autocomplete) #'company-complete)
+
 
 ;;Window Management
 (global-set-key (kbd my/kyb-glb-window-v-enlarge)
@@ -420,16 +439,13 @@ int main(int argc, char **argv)
                 (lambda () (interactive)
                   (shrink-window-horizontally 2)))
 
-
 (global-set-key (kbd my/kyb-glb-window-swap) #'window-swap-states)
+
 
 ;; Text scaling
 (global-set-key (kbd my/kyb-glb-text-inc) #'text-scale-increase)
 (global-set-key (kbd my/kyb-glb-text-dec) #'text-scale-decrease)
 
-(when (display-graphic-p)
-  (global-set-key (kbd my/kyb-glb-text-inc) #'text-scale-increase)
-  (global-set-key (kbd my/kyb-glb-text-dec) #'text-scale-decrease))
 
 ;;Navigating
 (global-set-key (kbd my/kyb-glb-paragraph-f) #'forward-paragraph)
@@ -449,7 +465,6 @@ int main(int argc, char **argv)
 (global-set-key (kbd my/kyb-glb-cmd-above)       #'copy-from-above-command)
 (global-set-key (kbd my/kyb-glb-ibuffer)         #'ibuffer)
 (global-set-key (kbd my/kyb-glb-line-num-toggle) #'my/toggle-line-numbers)
-(global-set-key (kbd my/kyb-glb-eww-bookmarks)   #'eww-list-bookmarks)
 
 ;; Theme ================================================================
 
@@ -682,7 +697,7 @@ int main(int argc, char **argv)
      `(ido-subdir ((t (:foreground ,str :weight bold))))
      )
 
-    
+
     ;; Legacy
     (if (< emacs-major-version 22)
         (custom-theme-set-faces
@@ -740,14 +755,36 @@ int main(int argc, char **argv)
     (load-theme my/curr-theme))
 
   (when (eq my/curr-theme
-        (or 'modus-vivendi
-            'modus-operandi))
+            (or 'modus-vivendi
+                'modus-operandi
+                'modus-vivendi-tinted
+                'modus-operandi-tinted
+                'modus-vivendi-deuteranopia
+                'modus-operandi-deuteranopia
+                'modus-vivendi-tritanopia
+                'modus-operandi-tritanopia))
         (global-set-key (kbd my/kyb-glb-modus-toggle) #'modus-themes-toggle))
- 
+
   (global-font-lock-mode t))
 
 
 ;; Misc ======================================================================
+
+;; Never to change
+
+(tool-bar-mode 0)
+(menu-bar-mode 0)
+(scroll-bar-mode 0)
+(global-visual-line-mode t)
+(setq column-number-mode t)
+(recentf-mode t)
+(setq-default electric-indent-mode nil)
+(setq confirm-kill-emacs 'yes-or-no-p)
+(setq make-backup-files nil)
+(setq auto-save-default nil)
+(setq ring-bell-function 'ignore)
+(setq visible-bell t)
+(setq debug-on-error t)
 
 (put 'upcase-region 'disabled nil)
 (put 'downcase-region 'disabled nil)
