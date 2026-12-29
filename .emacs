@@ -113,6 +113,7 @@
 (defconst my/kyb-glb-cmd-above       "M-,")
 (defconst my/kyb-glb-ibuffer         "C-x C-b")
 (defconst my/kyb-glb-line-num-toggle "C-c l")
+(defconst my/kyb-glb-shell-command   "C-c s")
 
 ;; Local keybinds ............................................................
 (defconst my/kyb-loc-cmode-save        "C-x C-s")
@@ -465,6 +466,7 @@ int main(int argc, char **argv)
 (global-set-key (kbd my/kyb-glb-cmd-above)       #'copy-from-above-command)
 (global-set-key (kbd my/kyb-glb-ibuffer)         #'ibuffer)
 (global-set-key (kbd my/kyb-glb-line-num-toggle) #'my/toggle-line-numbers)
+(global-set-key (kbd my/kyb-glb-shell-command)   #'shell-command)
 
 ;; Theme ================================================================
 
