@@ -1,27 +1,31 @@
-;; =============================================================
-;; | THIS CONFIGURATION MUST BE COMPATIBLE WITH GNU EMACS 28+! |
-;; =============================================================
+;; =============================================================================
+;; THIS CONFIGURATION MUST BE COMPATIBLE WITH:
+;; - GNU Emacs 28+
+;; - Windows (GUI, CLI)
+;; - Linux (GUI, CLI)
 
-;; ======================================================================
+;; =============================================================================
 ;; Configuring variables, etc.
 
 ;;; TODO
 ;; eshell aliases
 
-;; -------------------- INTERNAL VARIABLES --------------------
+;; -----------------------------------------------------------------------------
+;; Internal variables
 
 (setq default-directory "~")
 (setq custom-file "~/.emacs.d/ecustom.el")
 (defconst my/emacs-config-file "~/.emacs")
 
-
-;; Package management .....................................................
+;; .............................................................................
+;; Package management
 
 (setq package-check-signature nil)
 (defvar my/pkg-allow-rare t)
 
 
-;; Look & feel ............................................................
+;; .............................................................................
+;; Look & feel
 
 ;; Open to change
 (setq inhibit-splash-screen t)
@@ -46,7 +50,9 @@
               )
 
 
-;; Org Mode ............................................................
+;; .............................................................................
+;; Org Mode
+
 (setq browse-url-browser-function
       #'browse-url-default-browser
       ;#'eww-browse-url
@@ -67,7 +73,9 @@
 					  )))
 
 
-;; Global keybinds ............................................................
+;; .............................................................................
+;; Global keybinds
+
 (defconst my/kyb-glb-modus-toggle "C-c u") ;; only defined when modus themes are set
 
 (defconst my/kyb-glb-smex "M-x") ;; replaces execute-extended-command
@@ -115,18 +123,22 @@
     (defconst my/kyb-glb-text-dec "C-=")
     (defconst my/kyb-glb-line-dup "C-c .")))
 
-;; Local keybinds ............................................................
+;; .............................................................................
+;; Local keybinds
+
 (defconst my/kyb-loc-cmode-save        "C-x C-s")
 (defconst my/kyb-loc-cmode-jdc-comment "C-c m")
 (defconst my/kyb-loc-cmode-cp-start    "C-c g")
 (defconst my/kyb-loc-org-export-ical   "C-c e")
 (defconst my/kyb-loc-link-in-eww       "C-c t")
 
-;; -------------------- EXTERNAL FILES AND VARIABLES --------------------
-;; eshell aliases
+;; --------------------------------------------------- -------------------------
+;; External files and variables
+
+;; Eshell aliases
 
 
-;; ======================================================================
+;; =============================================================================
 ;; UTF-8
 
 (when (eq system-type 'windows-nt)
@@ -142,7 +154,7 @@
   (setq coding-system-for-write 'utf-8))
 
 
-;; ======================================================================
+;; =============================================================================
 ;; Utils & useful functions
 
 (defun my/def_read_only ()
@@ -186,7 +198,7 @@
     (forward-char column)))
 
 
-;; ======================================================================
+;; =============================================================================
 ;; Package handling
 
 (require 'package)
@@ -226,7 +238,7 @@
 (my/pkg-use-rare 'plantuml-mode)
 
 
-;; ========================================================================
+;; =============================================================================
 ;; Package settings
 
 ;;IDO
@@ -247,7 +259,7 @@
 ;;(setq dabbrev-abbrev-char-regexp "[^[:space:]]+") ;;POSIX only
 
 
-;; ========================================================================
+;; =============================================================================
 ;; External programs and files
 
 ;; Synthing
@@ -278,10 +290,10 @@
 
 
 
-;;=========================================================================
+;; =============================================================================
 ;; Modes
 
-;; -----------------------------------------------------------------------
+;; -----------------------------------------------------------------------------
 ;; Programming Mode
 
 (defun my/progmode ()
@@ -298,6 +310,7 @@
 (add-hook 'prog-mode-hook #'my/progmode)
 
 
+;; .............................................................................
 ;; Emacs Lisp Mode
 
 (defun my/emacs-lisp-mode ()
@@ -306,6 +319,7 @@
 (add-hook 'emacs-lisp-mode #'my/emacs-lisp-mode)
 
 
+;; .............................................................................
 ;; C Mode
 
 (setq my/cmode-jdc-comment
@@ -359,7 +373,7 @@ int main(int argc, char **argv)
 (add-hook 'c-mode-common-hook #'my/c-mode)
 
 
-;; -----------------------------------------------------------------------
+;; -----------------------------------------------------------------------------
 ;; Org Mode
 
 (require 'ob-C)
@@ -399,25 +413,25 @@ int main(int argc, char **argv)
 (add-hook 'org-mode-hook #'my/org-mode)
 
 
-;; =======================================================================
-;;Keybingings
+;; =============================================================================
+;; Keybingings
 
-;;smex and menu
+;; smex and menu
 (global-set-key (kbd my/kyb-glb-smex) #'smex)
 
 
-;;Multiple Cursors
+;; Multiple Cursors
 (global-set-key (kbd my/kyb-glb-mc-edit-lines)          #'mc/edit-lines)
 (global-set-key (kbd my/kyb-glb-mc-mark-next-like-this) #'mc/mark-next-like-this)
 (global-set-key (kbd my/kyb-glb-mc-mark-prev-like-this) #'mc/mark-previous-like-this)
 (global-set-key (kbd my/kyb-glb-mc-mark-all-like-this)  #'mc/mark-all-like-this)
 
 
-;;Autocomplete
+;; Autocomplete
 (global-set-key (kbd my/kyb-glb-autocomplete) #'company-complete)
 
 
-;;Window Management
+;; Window Management
 (global-set-key (kbd my/kyb-glb-window-v-enlarge)
                 (lambda () (interactive)
                   (enlarge-window 2)))
@@ -442,14 +456,14 @@ int main(int argc, char **argv)
 (global-set-key (kbd my/kyb-glb-text-dec) #'text-scale-decrease)
 
 
-;;Navigating
+;; Navigating
 (global-set-key (kbd my/kyb-glb-paragraph-f) #'forward-paragraph)
 (global-set-key (kbd my/kyb-glb-paragraph-b) #'backward-paragraph)
 (global-set-key (kbd my/kyb-glb-buffer-end)  #'end-of-buffer)
 (global-set-key (kbd my/kyb-glb-buffer-beg)  #'beginning-of-buffer)
 
 
-;;Misc
+;; Misc
 (global-set-key (kbd my/kyb-glb-emacs-conf)
                 (lambda () (interactive)
                   (find-file my/emacs-config-file)))
@@ -462,7 +476,8 @@ int main(int argc, char **argv)
 (global-set-key (kbd my/kyb-glb-line-num-toggle) #'my/toggle-line-numbers)
 (global-set-key (kbd my/kyb-glb-shell-command)   #'shell-command)
 
-;; Theme ================================================================
+;; =============================================================================
+;; Theme
 
 ;; Created with ThemeCreator, https://github.com/mswift42/themecreator.
 
@@ -743,7 +758,9 @@ int main(int argc, char **argv)
        `(font-lock-regexp-face ((,class (:inherit font-lock-string-face :underline t))))))))
 
 
-;; Graphical Customization ----------------------------------------------------
+;; -----------------------------------------------------------------------------
+;; Graphical Customization
+
 (when (display-graphic-p)
 
   (if (eq my/curr-theme 'pleasent)
@@ -764,9 +781,8 @@ int main(int argc, char **argv)
   (global-font-lock-mode t))
 
 
-;; Misc ======================================================================
-
-;; Never to change
+;; =============================================================================
+;; Misc
 
 (tool-bar-mode 0)
 (menu-bar-mode 0)
