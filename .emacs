@@ -6,7 +6,6 @@
 ;; Configuring variables, etc.
 
 ;;; TODO
-;; rewrite the duplicate line function
 ;; eshell aliases
 
 ;; -------------------- INTERNAL VARIABLES --------------------
@@ -88,15 +87,6 @@
 (defconst my/kyb-glb-window-h-shrink  "C-c C-<left>")
 (defconst my/kyb-glb-window-swap      "C-c o")
 
-;; Text scaling
-(if (display-graphic-p)
-    (progn
-      (defconst my/kyb-glb-text-inc "<C-wheel-up>")
-      (defconst my/kyb-glb-text-dec "<C-wheel-down>"))
-  (progn
-    (defconst my/kyb-glb-text-inc "C-+")
-    (defconst my/kyb-glb-text-dec "C-=")))
-
 ;; Navigating
 (defconst my/kyb-glb-paragraph-f "M-n")
 (defconst my/kyb-glb-paragraph-b "M-p")
@@ -109,11 +99,21 @@
 (defconst my/kyb-glb-emacs-conf      "C-c c")
 (defconst my/kyb-glb-recentf         "C-c r")
 (defconst my/kyb-glb-org-agenda      "C-c a")
-(defconst my/kyb-glb-line-dup        "C-.")
 (defconst my/kyb-glb-cmd-above       "M-,")
 (defconst my/kyb-glb-ibuffer         "C-x C-b")
 (defconst my/kyb-glb-line-num-toggle "C-c l")
 (defconst my/kyb-glb-shell-command   "C-c s")
+
+;; GUI dependent
+(if (display-graphic-p)
+    (progn
+      (defconst my/kyb-glb-text-inc "<C-wheel-up>")    ;; Text scaling
+      (defconst my/kyb-glb-text-dec "<C-wheel-down>")
+      (defconst my/kyb-glb-line-dup "C-."))            ;; Line duplicating
+  (progn
+    (defconst my/kyb-glb-text-inc "C-+")
+    (defconst my/kyb-glb-text-dec "C-=")
+    (defconst my/kyb-glb-line-dup "C-c .")))
 
 ;; Local keybinds ............................................................
 (defconst my/kyb-loc-cmode-save        "C-x C-s")
@@ -150,12 +150,14 @@
 
 (add-hook 'find-file-hook #'my/def_read_only)
 
+
 (defun my/file-remove-cr ()
   (interactive)
   (save-excursion
     (goto-char (point-min))
     (while (search-forward "\r" nil t)
       (replace-match ""))))
+
 
 ;;Toggle Line Numbers
 (defvar my/is-ln-on nil)
@@ -171,17 +173,18 @@
         (setq my/is-ln-on nil))))
 
 
-;; rewrite this for Emacs 28 compatibility,
-;; emacs major version check if needed
 (defun my/duplicate-line ()
   (interactive)
-  (duplicate-line)
-  (next-line 1)
+  (let* ((column (- (point) (line-beginning-position)))
+         (line (buffer-substring-no-properties
+                (line-beginning-position)
+                (line-end-position))))
+    (end-of-line)
+    (newline)
+    (insert line)
+    (beginning-of-line)
+    (forward-char column)))
 
-  ;; copies line, and cursor pos
-  ;; new line
-  ;; paste line, and cursor pos
-)
 
 ;; ======================================================================
 ;; Package handling
@@ -245,9 +248,9 @@
 
 
 ;; ========================================================================
-;; Outer programs
+;; External programs and files
 
-;;Synthing
+;; Synthing
 
 ;; (defun my/syncthing-start ()
 ;;   "Starting synthing background process."
@@ -271,10 +274,7 @@
 ;;    "http://127.0.0.1:8384/"))
 
 
-;; =======================================================================
-;; External files
-
-;; process eshell aliases
+;; Eshell aliases
 
 
 
@@ -323,16 +323,10 @@
  * @warning Important caveat.
  */")
 
-(setq my/cmode-cp-start
-	  "\
-#include <stdio.h>
-
+(setq my/cmode-cp-start "\
+#include <stdio.h>\n
 int main(int argc, char **argv)
-{
-
-
-    return 0;
-}")
+{\n    \n    return 0;\n}")
 
 (defun my/cmode-jdc-comment-insert ()
   "Inserts JavaDoc comment template into C sources."
@@ -343,7 +337,7 @@ int main(int argc, char **argv)
   "Inserts template to start a C program."
   (interactive)
   (insert my/cmode-cp-start)
-  (previous-line 3)
+  (previous-line 2)
   (end-of-visual-line 1))
 
 (defun my/csrc-save ()
