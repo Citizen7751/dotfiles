@@ -7,9 +7,6 @@
 ;; =============================================================================
 ;; Configuring variables, etc.
 
-;;; TODO
-;; eshell aliases
-
 ;; -----------------------------------------------------------------------------
 ;; Internal variables
 
@@ -34,7 +31,7 @@
 (setq display-time-24hr-format t)
 (setq display-time-day-and-date t)
 (setq display-time-mode t)
-(display-time-mode nil)  ;; to remove the system load in the lower bar
+(display-time-mode 1)  ;; nil to remove the system load in the lower bar
 (setq calendar-week-start-day 1) ;;sunday = 0
 ;;(which-key-mode)
 ;;(display-battery-mode)
@@ -76,68 +73,89 @@
 ;; .............................................................................
 ;; Global keybinds
 
-(defconst my/kyb-glb-modus-toggle "C-c u") ;; only defined when modus themes are set
+(defconst my/kyb-g-modus-toggle "C-c u"
+  "Only defined when modus themes are set")
 
-(defconst my/kyb-glb-smex "M-x") ;; replaces execute-extended-command
+(defconst my/kyb-g-smex "M-x"
+  "replaces `execute-extended-command'")
 
 ;; Multiple Cursors
-(defconst my/kyb-glb-mc-edit-lines          "C-S-c C-S-c")
-(defconst my/kyb-glb-mc-mark-next-like-this "C-c <right>")
-(defconst my/kyb-glb-mc-mark-prev-like-this "C-c <left>")
-(defconst my/kyb-glb-mc-mark-all-like-this  "C-S-<up>")
+(defconst my/kyb-g-mc-edit-lines     "C-S-c C-S-c")
+(defconst my/kyb-g-mc-mark-next-like "C-c <right>")
+(defconst my/kyb-g-mc-mark-prev-like "C-c <left>")
+(defconst my/kyb-g-mc-mark-all-like  "C-S-<up>")
 
-(defconst my/kyb-glb-autocomplete "C-<tab>") ;; Company autocomplete
+(defconst my/kyb-g-autocomplete "C-<tab>"
+  "Company autocomplete")
 
 ;; Window Management
-(defconst my/kyb-glb-window-v-enlarge "C-c C-<down>")
-(defconst my/kyb-glb-window-v-shrink  "C-c C-<up>")
-(defconst my/kyb-glb-window-h-enlarge "C-c C-<right>")
-(defconst my/kyb-glb-window-h-shrink  "C-c C-<left>")
-(defconst my/kyb-glb-window-swap      "C-c o")
+(defconst my/kyb-g-window-v-enlarge "C-c C-<down>")
+(defconst my/kyb-g-window-v-shrink  "C-c C-<up>")
+(defconst my/kyb-g-window-h-enlarge "C-c C-<right>")
+(defconst my/kyb-g-window-h-shrink  "C-c C-<left>")
+(defconst my/kyb-g-window-swap      "C-c o")
 
 ;; Navigating
-(defconst my/kyb-glb-paragraph-f "M-n")
-(defconst my/kyb-glb-paragraph-b "M-p")
-(defconst my/kyb-glb-buffer-end  "C-c <down>")
-(defconst my/kyb-glb-buffer-beg  "C-c <up>")
+(defconst my/kyb-g-paragraph-f "M-n")
+(defconst my/kyb-g-paragraph-b "M-p")
+(defconst my/kyb-g-buffer-end  "C-c <down>")
+(defconst my/kyb-g-buffer-beg  "C-c <up>")
 ;; On laptops, the classic M-<, M-> shortcuts don't seem to work, probably
 ;; because of the hungarian layout... anyway, solved.
 
 ;; Misc
-(defconst my/kyb-glb-emacs-conf      "C-c c")
-(defconst my/kyb-glb-recentf         "C-c r")
-(defconst my/kyb-glb-org-agenda      "C-c a")
-(defconst my/kyb-glb-cmd-above       "M-,")
-(defconst my/kyb-glb-ibuffer         "C-x C-b")
-(defconst my/kyb-glb-line-num-toggle "C-c l")
-(defconst my/kyb-glb-shell-command   "C-c s")
+(defconst my/kyb-g-emacs-conf      "C-c c")
+(defconst my/kyb-g-recentf         "C-c r")
+(defconst my/kyb-g-org-agenda      "C-c a")
+(defconst my/kyb-g-cmd-above       "M-,")
+(defconst my/kyb-g-ibuffer         "C-x C-b")
+(defconst my/kyb-g-line-num-toggle "C-c l")
+(defconst my/kyb-g-shell-command   "C-c s")
 
 ;; GUI dependent
 (if (display-graphic-p)
     (progn
-      (defconst my/kyb-glb-text-inc "<C-wheel-up>")    ;; Text scaling
-      (defconst my/kyb-glb-text-dec "<C-wheel-down>")
-      (defconst my/kyb-glb-line-dup "C-."))            ;; Line duplicating
+      (defconst my/kyb-g-text-inc "<C-wheel-up>")    ;; Text scaling
+      (defconst my/kyb-g-text-dec "<C-wheel-down>")
+      (defconst my/kyb-g-line-dup "C-."))            ;; Line duplicating
   (progn
-    (defconst my/kyb-glb-text-inc "C-+")
-    (defconst my/kyb-glb-text-dec "C-=")
-    (defconst my/kyb-glb-line-dup "C-c .")))
+    (defconst my/kyb-g-text-inc "C-+")
+    (defconst my/kyb-g-text-dec "C-=")
+    (defconst my/kyb-g-line-dup "C-c .")))
 
 ;; .............................................................................
 ;; Local keybinds
 
-(defconst my/kyb-loc-cmode-save        "C-x C-s")
-(defconst my/kyb-loc-cmode-jdc-comment "C-c m")
-(defconst my/kyb-loc-cmode-cp-start    "C-c g")
-(defconst my/kyb-loc-org-export-ical   "C-c e")
-(defconst my/kyb-loc-link-in-eww       "C-c t")
+(defconst my/kyb-l-cmode-save        "C-x C-s")
+(defconst my/kyb-l-cmode-jdc-comment "C-c m")
+(defconst my/kyb-l-cmode-cp-start    "C-c g")
+(defconst my/kyb-l-org-export-ical   "C-c e")
+(defconst my/kyb-l-link-in-eww       "C-c t")
 
-;; --------------------------------------------------- -------------------------
+;; -----------------------------------------------------------------------------
 ;; External files and variables
 
-;; Eshell aliases
+;; .............................................................................
+;; Eshell
+
+(defconst my/eshell-aliases-update-file nil
+  "Allows .emacs.d/eshell/alias to be overwritten with `my/eshell-aliases' on
+every evaluation of .emacs.")
+
+(defconst my/eshell-aliases
+  '(
+    ("l"   "ls")
+    ("la"  "ls -la")
+    ("ll"  "ls -l")
+    ("c"   "clear-scrollback")
+    ("cls" "clear-scrollback")
+    ("e"   "exit")
+    ("q"   "exit")
+    ))
 
 
+;; =============================================================================
+;; End of Config part
 ;; =============================================================================
 ;; UTF-8
 
@@ -171,7 +189,6 @@
       (replace-match ""))))
 
 
-;;Toggle Line Numbers
 (defvar my/is-ln-on nil)
 
 (defun my/toggle-line-numbers ()
@@ -262,7 +279,10 @@
 ;; =============================================================================
 ;; External programs and files
 
+;; -----------------------------------------------------------------------------
 ;; Synthing
+
+;; these should rather be shell commands, not processes...
 
 ;; (defun my/syncthing-start ()
 ;;   "Starting synthing background process."
@@ -286,9 +306,27 @@
 ;;    "http://127.0.0.1:8384/"))
 
 
+;; -----------------------------------------------------------------------------
 ;; Eshell aliases
 
+(defun my/eshell-aliases-write ()
+  "Creates the alias file for eshell if `my/eshell-aliases-update-file' is `t'.
+If `/eshell/' doesn't exist, it will be created."
+  (when (eq my/eshell-aliases-update-file t)
+    
+    (let* ((my/eshell-dir (expand-file-name "eshell" user-emacs-directory))
+           (my/alias-file (expand-file-name "alias" my/eshell-dir)))
 
+      (unless (file-directory-p my/eshell-dir)
+        (make-directory my/eshell-dir t))
+
+      (with-temp-file my/alias-file
+        (dolist (alias my/eshell-aliases)
+          (insert (format "alias %s %s\n"
+                          (car alias)
+                          (cadr alias))))))))
+
+(my/eshell-aliases-write)
 
 ;; =============================================================================
 ;; Modes
@@ -304,7 +342,7 @@
   (setq-default fill-column 80)
   (setq-default indent-tabs-mode nil)
   (setq-default tab-width 4)
-  (setq c-basic-offset 4)
+  ;;(setq c-basic-offset 4)
   (setq basic-offset 4))
 
 (add-hook 'prog-mode-hook #'my/progmode)
@@ -366,9 +404,15 @@ int main(int argc, char **argv)
   (setq basic-offset 4)
   (setq c-electric-star-comments t)
   (setq c-fill-paragraphs t)
-  (local-set-key (kbd my/kyb-loc-cmode-save)        #'my/csrc-save)
-  (local-set-key (kbd my/kyb-loc-cmode-jdc-comment) #'my/cmode-jdc-comment-insert)
-  (local-set-key (kbd my/kyb-loc-cmode-cp-start)    #'my/cmode-cp-start-insert))
+
+  (local-set-key (kbd my/kyb-l-cmode-save)
+                 #'my/csrc-save)
+
+  (local-set-key (kbd my/kyb-l-cmode-jdc-comment)
+                 #'my/cmode-jdc-comment-insert)
+
+  (local-set-key (kbd my/kyb-l-cmode-cp-start)   
+                 #'my/cmode-cp-start-insert))
 
 (add-hook 'c-mode-common-hook #'my/c-mode)
 
@@ -399,9 +443,9 @@ int main(int argc, char **argv)
   (setq electric-pair-mode 1)
   (setq electric-indent-mode -1)
   (setq buffer-file-coding-system 'utf-8-unix)
-  (local-set-key (kbd my/kyb-loc-org-export-ical)
+  (local-set-key (kbd my/kyb-l-org-export-ical)
                  #'org-icalendar-export-agenda-files)
-  (local-set-key (kbd my/kyb-loc-link-in-eww)
+  (local-set-key (kbd my/kyb-l-link-in-eww)
                   #'my/org-open-link-eww)
   (display-fill-column-indicator-mode 1))
 
@@ -417,64 +461,64 @@ int main(int argc, char **argv)
 ;; Keybingings
 
 ;; smex and menu
-(global-set-key (kbd my/kyb-glb-smex) #'smex)
+(global-set-key (kbd my/kyb-g-smex) #'smex)
 
 
 ;; Multiple Cursors
-(global-set-key (kbd my/kyb-glb-mc-edit-lines)          #'mc/edit-lines)
-(global-set-key (kbd my/kyb-glb-mc-mark-next-like-this) #'mc/mark-next-like-this)
-(global-set-key (kbd my/kyb-glb-mc-mark-prev-like-this) #'mc/mark-previous-like-this)
-(global-set-key (kbd my/kyb-glb-mc-mark-all-like-this)  #'mc/mark-all-like-this)
+(global-set-key (kbd my/kyb-g-mc-edit-lines)     #'mc/edit-lines)
+(global-set-key (kbd my/kyb-g-mc-mark-next-like) #'mc/mark-next-like-this)
+(global-set-key (kbd my/kyb-g-mc-mark-prev-like) #'mc/mark-previous-like-this)
+(global-set-key (kbd my/kyb-g-mc-mark-all-like)  #'mc/mark-all-like-this)
 
 
 ;; Autocomplete
-(global-set-key (kbd my/kyb-glb-autocomplete) #'company-complete)
+(global-set-key (kbd my/kyb-g-autocomplete) #'company-complete)
 
 
 ;; Window Management
-(global-set-key (kbd my/kyb-glb-window-v-enlarge)
+(global-set-key (kbd my/kyb-g-window-v-enlarge)
                 (lambda () (interactive)
                   (enlarge-window 2)))
 
-(global-set-key (kbd my/kyb-glb-window-v-shrink)
+(global-set-key (kbd my/kyb-g-window-v-shrink)
                 (lambda () (interactive)
                   (shrink-window 2)))
 
-(global-set-key (kbd my/kyb-glb-window-h-enlarge)
+(global-set-key (kbd my/kyb-g-window-h-enlarge)
                 (lambda () (interactive)
                   (enlarge-window-horizontally 2)))
 
-(global-set-key (kbd my/kyb-glb-window-h-shrink)
+(global-set-key (kbd my/kyb-g-window-h-shrink)
                 (lambda () (interactive)
                   (shrink-window-horizontally 2)))
 
-(global-set-key (kbd my/kyb-glb-window-swap) #'window-swap-states)
+(global-set-key (kbd my/kyb-g-window-swap) #'window-swap-states)
 
 
 ;; Text scaling
-(global-set-key (kbd my/kyb-glb-text-inc) #'text-scale-increase)
-(global-set-key (kbd my/kyb-glb-text-dec) #'text-scale-decrease)
+(global-set-key (kbd my/kyb-g-text-inc) #'text-scale-increase)
+(global-set-key (kbd my/kyb-g-text-dec) #'text-scale-decrease)
 
 
 ;; Navigating
-(global-set-key (kbd my/kyb-glb-paragraph-f) #'forward-paragraph)
-(global-set-key (kbd my/kyb-glb-paragraph-b) #'backward-paragraph)
-(global-set-key (kbd my/kyb-glb-buffer-end)  #'end-of-buffer)
-(global-set-key (kbd my/kyb-glb-buffer-beg)  #'beginning-of-buffer)
+(global-set-key (kbd my/kyb-g-paragraph-f) #'forward-paragraph)
+(global-set-key (kbd my/kyb-g-paragraph-b) #'backward-paragraph)
+(global-set-key (kbd my/kyb-g-buffer-end)  #'end-of-buffer)
+(global-set-key (kbd my/kyb-g-buffer-beg)  #'beginning-of-buffer)
 
 
 ;; Misc
-(global-set-key (kbd my/kyb-glb-emacs-conf)
+(global-set-key (kbd my/kyb-g-emacs-conf)
                 (lambda () (interactive)
                   (find-file my/emacs-config-file)))
 
-(global-set-key (kbd my/kyb-glb-recentf)         #'recentf-open-files)
-(global-set-key (kbd my/kyb-glb-org-agenda)      #'org-agenda)
-(global-set-key (kbd my/kyb-glb-line-dup)        #'my/duplicate-line)
-(global-set-key (kbd my/kyb-glb-cmd-above)       #'copy-from-above-command)
-(global-set-key (kbd my/kyb-glb-ibuffer)         #'ibuffer)
-(global-set-key (kbd my/kyb-glb-line-num-toggle) #'my/toggle-line-numbers)
-(global-set-key (kbd my/kyb-glb-shell-command)   #'shell-command)
+(global-set-key (kbd my/kyb-g-recentf)         #'recentf-open-files)
+(global-set-key (kbd my/kyb-g-org-agenda)      #'org-agenda)
+(global-set-key (kbd my/kyb-g-line-dup)        #'my/duplicate-line)
+(global-set-key (kbd my/kyb-g-cmd-above)       #'copy-from-above-command)
+(global-set-key (kbd my/kyb-g-ibuffer)         #'ibuffer)
+(global-set-key (kbd my/kyb-g-line-num-toggle) #'my/toggle-line-numbers)
+(global-set-key (kbd my/kyb-g-shell-command)   #'shell-command)
 
 ;; =============================================================================
 ;; Theme
@@ -713,17 +757,20 @@ int main(int argc, char **argv)
     (if (< emacs-major-version 22)
         (custom-theme-set-faces
          'pleasent
-         `(show-paren-match-face ((,class (:background ,warning))))) ;; obsoleted in 22.1, removed 2016
+         ;;                          obsoleted in 22.1, removed 2016
+         `(show-paren-match-face ((,class (:background ,warning)))))
       (custom-theme-set-faces
        'pleasent
        `(show-paren-match ((,class (:foreground ,bg1 :background ,str))))
-       `(show-paren-mismatch ((,class (:foreground ,bg1 :background ,warning))))))
+       `(show-paren-mismatch ((,class (:foreground ,bg1
+                                                   :background ,warning))))))
     ;; emacs >= 26.1
     (when (>= emacs-major-version 26)
       (custom-theme-set-faces
        'pleasent
        `(line-number ((t (:inherit fringe))))
-       `(line-number-current-line ((t (:inherit fringe :foreground ,fg6 :weight bold))))))
+       `(line-number-current-line ((t (:inherit fringe :foreground ,fg6
+                                                :weight bold))))))
 
     ;; emacs >= 27.1
     (when (>= emacs-major-version 27)
@@ -738,7 +785,8 @@ int main(int argc, char **argv)
       (custom-theme-set-faces
        'pleasent
        `(line-number ((t (:inherit fringe))))
-       `(line-number-current-line ((t (:inherit fringe :foreground ,fg6 :weight bold))))))
+       `(line-number-current-line ((t (:inherit fringe :foreground ,fg6
+                                                :weight bold))))))
     ;; emacs >= 27.1
     (when (>= emacs-major-version 27)
       (custom-theme-set-faces
@@ -751,11 +799,13 @@ int main(int argc, char **argv)
     (when (>= emacs-major-version 28)
       (custom-theme-set-faces
        'pleasent
-       `(tab-line-tab-modified ((,class (:foreground ,warning2 :weight bold))))))
+       `(tab-line-tab-modified ((,class (:foreground ,warning2
+                                                     :weight bold))))))
     (when (boundp 'font-lock-regexp-face)
       (custom-theme-set-faces
        'pleasent
-       `(font-lock-regexp-face ((,class (:inherit font-lock-string-face :underline t))))))))
+       `(font-lock-regexp-face ((,class (:inherit font-lock-string-face
+                                                  :underline t))))))))
 
 
 ;; -----------------------------------------------------------------------------
@@ -776,7 +826,7 @@ int main(int argc, char **argv)
                 'modus-operandi-deuteranopia
                 'modus-vivendi-tritanopia
                 'modus-operandi-tritanopia))
-        (global-set-key (kbd my/kyb-glb-modus-toggle) #'modus-themes-toggle))
+        (global-set-key (kbd my/kyb-g-modus-toggle) #'modus-themes-toggle))
 
   (global-font-lock-mode t))
 
