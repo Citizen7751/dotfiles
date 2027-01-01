@@ -20,7 +20,6 @@
 (setq package-check-signature nil)
 (defvar my/pkg-allow-rare t)
 
-
 ;; .............................................................................
 ;; Look & feel
 
@@ -46,7 +45,6 @@
               ;;'relative
               )
 
-
 ;; .............................................................................
 ;; Org Mode
 
@@ -68,7 +66,6 @@
 					  "-std=c17 -g"
 					  "";"-s -O3"
 					  )))
-
 
 ;; .............................................................................
 ;; Global keybinds
@@ -153,7 +150,6 @@ every evaluation of .emacs.")
     ("q"   "exit")
     ))
 
-
 ;; =============================================================================
 ;; End of Config part
 ;; =============================================================================
@@ -170,7 +166,6 @@ every evaluation of .emacs.")
   (setq-default buffer-file-coding-system 'utf-8)
   (setq coding-system-for-read 'utf-8)
   (setq coding-system-for-write 'utf-8))
-
 
 ;; =============================================================================
 ;; Utils & useful functions
@@ -214,7 +209,6 @@ every evaluation of .emacs.")
     (beginning-of-line)
     (forward-char column)))
 
-
 ;; =============================================================================
 ;; Package handling
 
@@ -254,7 +248,6 @@ every evaluation of .emacs.")
 (my/pkg-use-rare 'nasm-mode)
 (my/pkg-use-rare 'plantuml-mode)
 
-
 ;; =============================================================================
 ;; Package settings
 
@@ -274,7 +267,6 @@ every evaluation of .emacs.")
 (setq company-minimum-prefix-length 1)
 (global-company-mode)
 ;;(setq dabbrev-abbrev-char-regexp "[^[:space:]]+") ;;POSIX only
-
 
 ;; =============================================================================
 ;; External programs and files
@@ -304,7 +296,6 @@ every evaluation of .emacs.")
 ;;    nil
 ;;    <browser path>
 ;;    "http://127.0.0.1:8384/"))
-
 
 ;; -----------------------------------------------------------------------------
 ;; Eshell aliases
@@ -347,7 +338,6 @@ If `/eshell/' doesn't exist, it will be created."
 
 (add-hook 'prog-mode-hook #'my/progmode)
 
-
 ;; .............................................................................
 ;; Emacs Lisp Mode
 
@@ -355,7 +345,6 @@ If `/eshell/' doesn't exist, it will be created."
   (setq electric-pair-mode 1))
 
 (add-hook 'emacs-lisp-mode #'my/emacs-lisp-mode)
-
 
 ;; .............................................................................
 ;; C Mode
@@ -416,7 +405,6 @@ int main(int argc, char **argv)
 
 (add-hook 'c-mode-common-hook #'my/c-mode)
 
-
 ;; -----------------------------------------------------------------------------
 ;; Org Mode
 
@@ -456,13 +444,11 @@ int main(int argc, char **argv)
 
 (add-hook 'org-mode-hook #'my/org-mode)
 
-
 ;; =============================================================================
 ;; Keybingings
 
 ;; smex and menu
 (global-set-key (kbd my/kyb-g-smex) #'smex)
-
 
 ;; Multiple Cursors
 (global-set-key (kbd my/kyb-g-mc-edit-lines)     #'mc/edit-lines)
@@ -470,10 +456,8 @@ int main(int argc, char **argv)
 (global-set-key (kbd my/kyb-g-mc-mark-prev-like) #'mc/mark-previous-like-this)
 (global-set-key (kbd my/kyb-g-mc-mark-all-like)  #'mc/mark-all-like-this)
 
-
 ;; Autocomplete
 (global-set-key (kbd my/kyb-g-autocomplete) #'company-complete)
-
 
 ;; Window Management
 (global-set-key (kbd my/kyb-g-window-v-enlarge)
@@ -494,18 +478,15 @@ int main(int argc, char **argv)
 
 (global-set-key (kbd my/kyb-g-window-swap) #'window-swap-states)
 
-
 ;; Text scaling
 (global-set-key (kbd my/kyb-g-text-inc) #'text-scale-increase)
 (global-set-key (kbd my/kyb-g-text-dec) #'text-scale-decrease)
-
 
 ;; Navigating
 (global-set-key (kbd my/kyb-g-paragraph-f) #'forward-paragraph)
 (global-set-key (kbd my/kyb-g-paragraph-b) #'backward-paragraph)
 (global-set-key (kbd my/kyb-g-buffer-end)  #'end-of-buffer)
 (global-set-key (kbd my/kyb-g-buffer-beg)  #'beginning-of-buffer)
-
 
 ;; Misc
 (global-set-key (kbd my/kyb-g-emacs-conf)
@@ -752,7 +733,6 @@ int main(int argc, char **argv)
      `(ido-subdir ((t (:foreground ,str :weight bold))))
      )
 
-
     ;; Legacy
     (if (< emacs-major-version 22)
         (custom-theme-set-faces
@@ -807,7 +787,6 @@ int main(int argc, char **argv)
        `(font-lock-regexp-face ((,class (:inherit font-lock-string-face
                                                   :underline t))))))))
 
-
 ;; -----------------------------------------------------------------------------
 ;; Graphical Customization
 
@@ -829,7 +808,6 @@ int main(int argc, char **argv)
         (global-set-key (kbd my/kyb-g-modus-toggle) #'modus-themes-toggle))
 
   (global-font-lock-mode t))
-
 
 ;; =============================================================================
 ;; Misc
